@@ -1,0 +1,13 @@
+date: 2026-12-18T07:57:26Z
+Source commit: f2f663ab7622a4de24016117be2ab0208a8c2f984c5fb9179925f5fde9b65a15
+rustc 1.97.0 (2d8144b78 2026-07-07)
+cargo 1.97.0 (c980f4866 2026-06-30)
+5.15.153.1-microsoft-standard-WSL2
+CPU(s):                             24
+Model name:                         Intel(R) Core(TM) i7-14650HX
+               total        used        free      shared  buff/cache   available
+Mem:              15           1          10           0           4          14
+v0.6 = v0.5 + compact openings + board binding + streaming audit (same protocol and parameters)
+bandwidth: SO_MAX_PACING_RATE on every relay<->party socket, both directions (local emulation)
+benchmark matrices run sequentially
+done: 2026-12-18T08:17:40Z

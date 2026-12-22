@@ -1,0 +1,296 @@
+{
+ "method": "Whole-protocol concrete security budget for PQ-WOV v0.5 (spec \u00a726.3, docs/security-budget-derivation.md).",
+ "worst_case_instance": {
+  "a": 9,
+  "n": 1024,
+  "L_w": 256,
+  "gates": 7551,
+  "batches": 3,
+  "bcs_proofs": 1051,
+  "ole_poks": 81
+ },
+ "ligero_rbr_log2_t899": -269.2,
+ "C_CLASSICAL": {
+  "ell": 10,
+  "classical_rom": {
+   "T=2^64": {
+    "ligero_union": -195.2,
+    "sacrifice_kappa5": -256.0,
+    "ole_poks": -79.7,
+    "sha512_collision": -384,
+    "poseidon2_generic_collision": -256,
+    "total": -79.7
+   },
+   "T=2^80": {
+    "ligero_union": -179.2,
+    "sacrifice_kappa5": -240.0,
+    "ole_poks": -63.7,
+    "sha512_collision": -352,
+    "poseidon2_generic_collision": -224,
+    "total": -63.7
+   },
+   "T=2^128": {
+    "ligero_union": -131.2,
+    "sacrifice_kappa5": -192.0,
+    "ole_poks": -15.7,
+    "sha512_collision": -256,
+    "poseidon2_generic_collision": -128,
+    "total": -15.7
+   }
+  },
+  "qrom": {
+   "T=2^64": {
+    "ligero_union": -128.6,
+    "sacrifice_kappa5": -190.0,
+    "ole_poks": -13.1,
+    "sha512_collision": -320,
+    "poseidon2_generic_collision": -192,
+    "total": -13.1
+   },
+   "T=2^80": {
+    "ligero_union": -96.6,
+    "sacrifice_kappa5": -158.0,
+    "ole_poks": 18.9,
+    "sha512_collision": -272,
+    "poseidon2_generic_collision": -144,
+    "total": 18.9
+   },
+   "T=2^128": {
+    "ligero_union": -0.6,
+    "sacrifice_kappa5": -62.0,
+    "ole_poks": 114.9,
+    "sha512_collision": -128,
+    "poseidon2_generic_collision": 0,
+    "total": 114.9
+   }
+  },
+  "qrom_strict_work_bits": 71.0,
+  "classical_work_bits": 143.1,
+  "by_property": {
+   "correctness": {
+    "terms": [
+     "ligero_union",
+     "sacrifice_kappa5",
+     "sha512_collision",
+     "poseidon2_generic_collision"
+    ],
+    "classical_rom_T=2^64": -195.2,
+    "qrom_T=2^64": -128.6,
+    "classical_work_bits": 255.9,
+    "qrom_strict_work_bits": 128.0
+   },
+   "ole_proofs_privacy": {
+    "terms": [
+     "ole_poks"
+    ],
+    "classical_rom_T=2^64": -79.7,
+    "qrom_T=2^64": -13.1,
+    "classical_work_bits": 143.1,
+    "qrom_strict_work_bits": 71.0
+   }
+  }
+ },
+ "C_QROM": {
+  "ell": 19,
+  "classical_rom": {
+   "T=2^64": {
+    "ligero_union": -195.2,
+    "sacrifice_kappa5": -256.0,
+    "ole_poks": -214.7,
+    "sha512_collision": -384,
+    "poseidon2_generic_collision": -256,
+    "total": -195.2
+   },
+   "T=2^80": {
+    "ligero_union": -179.2,
+    "sacrifice_kappa5": -240.0,
+    "ole_poks": -198.7,
+    "sha512_collision": -352,
+    "poseidon2_generic_collision": -224,
+    "total": -179.2
+   },
+   "T=2^128": {
+    "ligero_union": -131.2,
+    "sacrifice_kappa5": -192.0,
+    "ole_poks": -150.7,
+    "sha512_collision": -256,
+    "poseidon2_generic_collision": -128,
+    "total": -127.8
+   }
+  },
+  "qrom": {
+   "T=2^64": {
+    "ligero_union": -128.6,
+    "sacrifice_kappa5": -190.0,
+    "ole_poks": -148.1,
+    "sha512_collision": -320,
+    "poseidon2_generic_collision": -192,
+    "total": -128.6
+   },
+   "T=2^80": {
+    "ligero_union": -96.6,
+    "sacrifice_kappa5": -158.0,
+    "ole_poks": -116.1,
+    "sha512_collision": -272,
+    "poseidon2_generic_collision": -144,
+    "total": -96.6
+   },
+   "T=2^128": {
+    "ligero_union": -0.6,
+    "sacrifice_kappa5": -62.0,
+    "ole_poks": -20.1,
+    "sha512_collision": -128,
+    "poseidon2_generic_collision": 0,
+    "total": 0.7
+   }
+  },
+  "qrom_strict_work_bits": 128.0,
+  "classical_work_bits": 255.8,
+  "by_property": {
+   "correctness": {
+    "terms": [
+     "ligero_union",
+     "sacrifice_kappa5",
+     "sha512_collision",
+     "poseidon2_generic_collision"
+    ],
+    "classical_rom_T=2^64": -195.2,
+    "qrom_T=2^64": -128.6,
+    "classical_work_bits": 255.9,
+    "qrom_strict_work_bits": 128.0
+   },
+   "ole_proofs_privacy": {
+    "terms": [
+     "ole_poks"
+    ],
+    "classical_rom_T=2^64": -214.7,
+    "qrom_T=2^64": -148.1,
+    "classical_work_bits": 278.1,
+    "qrom_strict_work_bits": 148.1
+   }
+  }
+ },
+ "privacy_statistical": {
+  "per_session": {
+   "circuit_privacy": -156.9,
+   "pok_leakage_lemma": -162.7,
+   "ligero_iop_hvzk": "0 (perfect: k_dom - ell = 2048 >= 2t = 1798 masking budget, docs/multi-stage-commitment-proof.md)",
+   "salted_leaf_hiding_qrom_T64": -936.0,
+   "qrom_reprogramming_T64": -212.0,
+   "gaussian_sampling": "0 (exact samplers; only the PRG ChaCha20 remains, computational)",
+   "uniform_field_sampling": "0 (exact rejection sampling, audit fix F1)"
+  },
+  "per_session_total": -156.9,
+  "per_election_total": -152.9,
+  "lifetime_total": -132.9,
+  "assumptions": {
+   "sessions_per_election": 16,
+   "elections": "2^20",
+   "eps": "2^-170"
+  },
+  "v04_eps_2^-140_for_comparison": {
+   "circuit_privacy_per_session": -128.5,
+   "lifetime_total": -104.5,
+   "note": "Earlier baseline reported the PoK-leakage term as 2^-120.7 using eps = 2^-128 although its implementation used 2^-140 (audit F3)"
+  }
+ },
+ "hndl_events": {
+  "C_CLASSICAL": {
+   "programmed_points_per_election": 1240774256,
+   "log2_bound_programmed_points": 31,
+   "ligero_proofs_per_election": 1456,
+   "salted_leaves_per_election": 23855104,
+   "per_election": {
+    "prog_prior_query": -161,
+    "prog_collision": -194,
+    "ext_ligero": -205.2,
+    "ext_ole_proofs": -86.0,
+    "sacrifice": -256.0,
+    "hash_collisions": -256.0,
+    "completeness_abort": -126.4,
+    "statistical": -152.9,
+    "leaf_search_q2": -935.5
+   },
+   "per_election_total": -86.0,
+   "lifetime_2^20": {
+    "prog_prior_query": -141,
+    "prog_collision": -154,
+    "ext_ligero": -205.2,
+    "ext_ole_proofs": -86.0,
+    "sacrifice": -256.0,
+    "hash_collisions": -256.0,
+    "completeness_abort": -106.4,
+    "statistical": -132.9,
+    "leaf_search_q2": -915.5
+   },
+   "lifetime_total": -86.0,
+   "note": "plus the QPT advantages against RLWE (ballot/DKG key, OLE keys, OLE leakage instance) and the PRG (ChaCha20: honest randomness and OLE challenge expansion), for reductions that run the expected-polynomial-time classical simulation and then the distinguisher once"
+  },
+  "C_QROM": {
+   "programmed_points_per_election": 1240774256,
+   "log2_bound_programmed_points": 31,
+   "ligero_proofs_per_election": 1456,
+   "salted_leaves_per_election": 23855104,
+   "per_election": {
+    "prog_prior_query": -161,
+    "prog_collision": -194,
+    "ext_ligero": -205.2,
+    "ext_ole_proofs": -221.0,
+    "sacrifice": -256.0,
+    "hash_collisions": -256.0,
+    "completeness_abort": -126.4,
+    "statistical": -152.9,
+    "leaf_search_q2": -935.5
+   },
+   "per_election_total": -126.4,
+   "lifetime_2^20": {
+    "prog_prior_query": -141,
+    "prog_collision": -154,
+    "ext_ligero": -205.2,
+    "ext_ole_proofs": -221.0,
+    "sacrifice": -256.0,
+    "hash_collisions": -256.0,
+    "completeness_abort": -106.4,
+    "statistical": -132.9,
+    "leaf_search_q2": -915.5
+   },
+   "lifetime_total": -106.4,
+   "note": "plus the QPT advantages against RLWE (ballot/DKG key, OLE keys, OLE leakage instance) and the PRG (ChaCha20: honest randomness and OLE challenge expansion), for reductions that run the expected-polynomial-time classical simulation and then the distinguisher once"
+  }
+ },
+ "completeness": {
+  "per_coordinate": -160,
+  "checked_coordinates_per_session_upper": 816218112,
+  "honest_abort_probability_log2": -130.4
+ },
+ "computational_attack_cost_bits": {
+  "note": "attack-cost estimates, not advantages (data/security-bounds/parameter-estimates.json)",
+  "ballot_key_rlwe": {
+   "classical": 216.6,
+   "quantum": 205.1
+  },
+  "malole_key_rlwe": {
+   "classical": 268.5,
+   "quantum": 254.2
+  },
+  "malole_leakage_rlwe": {
+   "classical": 270.0,
+   "quantum": 256.4
+  },
+  "sha512": {
+   "collision_classical": 256,
+   "collision_quantum_BHT": 170.7,
+   "preimage_quantum_grover": 256
+  },
+  "poseidon2_384": {
+   "collision_classical": 192,
+   "collision_quantum_BHT": 128,
+   "algebraic_design_target_classical": 128
+  },
+  "chacha20_prg": {
+   "key_bits": 256,
+   "note": "deployment must seed from 256 bits of OS entropy (experiments use 64-bit seeds)"
+  }
+ },
+ "lean": "lean/PQWOV/Budget.lean (composition inequalities), lean/PQWOVProb/RepeatedSacrifice.lean (sacrifice bound)"
+}

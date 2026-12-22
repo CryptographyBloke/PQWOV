@@ -1,0 +1,36 @@
+\section{Lean~4 Formalization and Theorem Map}\label{app:lean}
+The formal development pins Lean~v4.36.0, Mathlib, VCVio, and \texttt{cslib} in
+\texttt{lake-manifest.json}, and builds cleanly via \texttt{lake build}. Automated auditing
+(\texttt{PQWOV/Audit.lean} and \texttt{PQWOVProb/Audit.lean}) prints the transitive axiom footprint of
+all \LeanAudited{} theorems and confirms dependence solely on \texttt{propext},
+\texttt{Classical.choice}, and \texttt{Quot.sound}, with zero \texttt{sorry}, \texttt{admit},
+\texttt{native\_decide}, or custom axioms. \texttt{PQWOVProb/Paper.lean} exports every statement cited
+in the main text as an audited alias in namespace \texttt{PQWOVPaper} (\cref{tab:lean}).
+
+\begin{table}[ht]\centering\small
+\caption{Mapping between paper claims and audited Lean~4 theorems in namespace \texttt{PQWOVPaper},
+together with the remaining trusted computing base (TCB) outside Lean.}\label{tab:lean}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.65cm}>{\raggedright\arraybackslash}p{4.45cm}>{\raggedright\arraybackslash}p{3.3cm}@{}}\toprule
+Public Lean alias & Formalized mathematical statement & Remaining assumptions / TCB\\\midrule
+\texttt{contribution\_\allowbreak{}zero\_\allowbreak{}or\_\allowbreak{}weight}, \texttt{shifted\_\allowbreak{}topbit\_\allowbreak{}is\_\allowbreak{}decision} & Ballot contribution $\in \{0, w_i\}$; shifted MSB \cref{eq:msb-shift} equals $[W \ge \tau]$ & None\\\addlinespace[1.5pt]
+\texttt{rounded\_\allowbreak{}shares\_\allowbreak{}exact} & Local share rounding \cref{eq:rps-exact} recovers $S_k$ without error & Public gap condition check\\\addlinespace[1.5pt]
+\texttt{integer\_\allowbreak{}lifting} & 32-bit chunk equations in $\F_p$ with bounded carries lift to exact $\Z$ equality & Rust $R_{\mathsf{ballot}}$ constraint wiring\\\addlinespace[1.5pt]
+\texttt{decision\_\allowbreak{}circuit\_\allowbreak{}correct}, \texttt{gate\_\allowbreak{}folding\_\allowbreak{}correct} & Arithmetic $\DecCirc$ equals Boolean comparator over any commutative ring; folding preserves output & Rust gate-list generator (tested via 48 vectors)\\\addlinespace[1.5pt]
+\texttt{thm1\_\allowbreak{}accepted\_\allowbreak{}result\_\allowbreak{}correct} & End-to-end conditional correctness (\cref{thm:arc}) & Ligero knowledge extraction \& binding (on paper)\\\addlinespace[1.5pt]
+\texttt{thm2\_\allowbreak{}repeated\_\allowbreak{}sacrifice\_\allowbreak{}qrom}, \texttt{\_\allowbreak{}multigate}, \texttt{sacrifice\_\allowbreak{}one\_\allowbreak{}passing\_\allowbreak{}vector} & Multi-gate QROM sacrifice bound (\cref{thm:sac}) and unique passing vector \cref{eq:unique-chi} & Commitment binding modeled as deterministic function of state\\\addlinespace[1.5pt]
+\texttt{fs\_\allowbreak{}check\_\allowbreak{}qrom}, \texttt{poly\_\allowbreak{}check\_\allowbreak{}qrom} & General $k$-bad-challenge QROM bound (\cref{thm:fscheck}) and degree-$d$ polynomial corollary & Same deterministic binding interface\\\addlinespace[1.5pt]
+\texttt{sacrifice\_\allowbreak{}openings\_\allowbreak{}uniform}, \texttt{mask\_\allowbreak{}reuse\_\allowbreak{}leaks} & Fresh auxiliary masks induce bijective uniform openings; mask reuse leaks differences & Fresh mask indexing in Rust\\\addlinespace[1.5pt]
+\texttt{abort\_\allowbreak{}prefix\_\allowbreak{}openings\_\allowbreak{}independent} & Broadcast openings prior to an abort are independent of honest inputs & None\\\addlinespace[1.5pt]
+\texttt{budget\_\allowbreak{}correctness\_\allowbreak{}qrom}, \texttt{budget\_\allowbreak{}ole\_\allowbreak{}proofs\_\allowbreak{}qrom\_\allowbreak{}ell19}, \texttt{\_\allowbreak{}ell10\_\allowbreak{}useless}, \texttt{budget\_\allowbreak{}statistical\_\allowbreak{}lifetime}, \texttt{\_\allowbreak{}lifetime\_\allowbreak{}all} & Exact natural-number budget inequalities for \cref{tab:budget} & Component soundness bounds from~\cite{Ligero,CMS19,DFMS19}\\\addlinespace[1.5pt]
+\texttt{thm6\_\allowbreak{}events\_\allowbreak{}per\_\allowbreak{}election\_\allowbreak{}cqrom}, \texttt{\_\allowbreak{}lifetime\_\allowbreak{}cqrom}, \texttt{\_\allowbreak{}per\_\allowbreak{}election\_\allowbreak{}cclassical}, \texttt{\_\allowbreak{}lifetime\_\allowbreak{}cclassical}, \texttt{budget\_\allowbreak{}completeness\_\allowbreak{}per\_\allowbreak{}election} & Failure-event summation bounds for \cref{thm:hndl} (\cref{tab:hndl}) at cumulative $q_1{=}q_2{=}2^{64}$ & Individual event bounds (\cref{app:hndl}), empirical premise $\le 2^{31}$ pts/election\\\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Interface between Lean theorems and paper reductions.}
+In \cref{thm:arc}, hypothesis~(i) discharges via BCS-Ligero knowledge soundness on paper combined with
+\texttt{integer\_lifting} in Lean; hypothesis~(ii) discharges via shot-0 soundness on paper combined
+with \texttt{thm2\_repeated\_sacrifice\_qrom\_multigate}, the Beaver algebra lemmas, and
+\texttt{decision\_circuit\_correct} in Lean. Parameter validity predicates ($n(2^\beta-1)+c_k < M$ and
+the rounding gap condition) are verified both by computable Lean checks and by parameter generation
+scripts. The Rust prototype is connected to Lean via $48$ exported circuit test vectors rather than
+machine-verified code extraction.

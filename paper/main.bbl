@@ -1,0 +1,121 @@
+\begin{thebibliography}{10}
+\providecommand{\url}[1]{\texttt{#1}}
+\providecommand{\urlprefix}{URL }
+\providecommand{\doi}[1]{https://doi.org/#1}
+
+\bibitem{APS15}
+Albrecht, M.R., Player, R., Scott, S.: On the concrete hardness of learning
+  with errors. Journal of Mathematical Cryptology  \textbf{9}(3),  169--203
+  (2015)
+
+\bibitem{Ligero}
+Ames, S., Hazay, C., Ishai, Y., Venkitasubramaniam, M.: Ligero: Lightweight
+  sublinear arguments without a trusted setup. In: ACM CCS 2017 (2017)
+
+\bibitem{VOLEitH}
+Baum, C., Braun, L., de~Saint~Guilhem, C.D., Kloo{\ss}, M., Orsini, E., Roy,
+  L., Scholl, P.: Publicly verifiable zero-knowledge and post-quantum
+  signatures from {VOLE}-in-the-head. Cryptology ePrint Archive, Paper 2023/996
+  (2023)
+
+\bibitem{BZ26}
+Baum, C., Zok, C.M.: Efficient, {UC}-secure and publicly auditable {MPC} from
+  {OLE} \& {VOLE}-in-the-head. Cryptology ePrint Archive, Paper 2026/337 (2026)
+
+\bibitem{BCKLN14}
+Benhamouda, F., Camenisch, J., Krenn, S., Lyubashevsky, V., Neven, G.: Better
+  zero-knowledge proofs for lattice encryption and their application to group
+  signatures. In: ASIACRYPT 2014 (2014)
+
+\bibitem{BNS25}
+Bonte, C., Nicolas, G., Smart, N.P.: Complex elections via threshold (fully)
+  homomorphic encryption. Cryptology ePrint Archive, Paper 2025/1482 (2025)
+
+\bibitem{BKS19}
+Boyle, E., Kohl, L., Scholl, P.: Homomorphic secret sharing from lattices
+  without {FHE}. In: EUROCRYPT 2019 (2019)
+
+\bibitem{BPrivacy}
+Breckenridge, S., Vilardell, D., F{\'a}brega, A., Zhao, A., McCorry, P., Juels,
+  A.: {B-Privacy}: Defining and enforcing privacy in weighted voting. In:
+  USENIX Security Symposium (2026), arXiv:2509.17871
+
+\bibitem{CKS20}
+Canonne, C.L., Kamath, G., Steinke, T.: The discrete gaussian for differential
+  privacy. In: NeurIPS 2020 (2020), arXiv:2004.00010v6
+
+\bibitem{dCKKLMS24}
+de~Castro, L., Kim, D., Kim, M., Lee, K., Min, S., Song, Y.: More efficient
+  lattice-based {OLE} from circuit-private linear {HE} with polynomial
+  overhead. Cryptology ePrint Archive, Paper 2024/1534 (2024)
+
+\bibitem{CMS19}
+Chiesa, A., Manohar, P., Spooner, N.: Succinct arguments in the quantum random
+  oracle model. In: TCC 2019 (2019), cryptology ePrint Archive, Paper 2019/834
+
+\bibitem{CGY22}
+Cortier, V., Gaudry, P., Yang, Q.: A toolbox for verifiable tally-hiding
+  e-voting systems. In: ESORICS 2022 (2022), extended version: Cryptology
+  ePrint Archive, Paper 2021/491
+
+\bibitem{DKOP26}
+Damg{\aa}rd, I., Kolby, S., Orlandi, C., Pawlak, S.: Efficient {MPC}-based
+  modulus conversion for threshold {FHE} decryption. Cryptology ePrint Archive,
+  Paper 2026/1058 (2026)
+
+\bibitem{DFMS19}
+Don, J., Fehr, S., Majenz, C., Schaffner, C.: Security of the {Fiat-Shamir}
+  transformation in the quantum random-oracle model. In: CRYPTO 2019. pp.
+  356--383. LNCS (2019), arXiv:1902.07556
+
+\bibitem{DFMS21}
+Don, J., Fehr, S., Majenz, C., Schaffner, C.: Online-extractability in the
+  quantum random-oracle model. In: EUROCRYPT 2022 (2022), cryptology ePrint
+  Archive, Paper 2021/280
+
+\bibitem{Poseidon2}
+Grassi, L., Khovratovich, D., Schofnegger, M.: Poseidon2: A faster version of
+  the poseidon hash function. In: AFRICACRYPT 2023 (2023)
+
+\bibitem{Ajax}
+Hu, Z., Liang, H., Wang, X., Xie, X., Yang, K., Yu, Y., Zhang, W.: Ajax: Fast
+  threshold fully homomorphic encryption without noise flooding. In: USENIX
+  Security Symposium (2026)
+
+\bibitem{PQKryvos}
+Huber, N., Reisert, P., K{\"u}sters, R.: {PQKryvos}: Post-quantum secure
+  e-voting with flexible ballot formats and public tally-hiding. Proceedings on
+  Privacy Enhancing Technologies  \textbf{2026}(4) (2026), cryptology ePrint
+  Archive, Paper 2026/1004
+
+\bibitem{Ordinos}
+K{\"u}sters, R., Liedtke, J., M{\"u}ller, J., Rausch, D., Vogt, A.: Ordinos: A
+  verifiable tally-hiding e-voting system. In: IEEE European Symposium on
+  Security and Privacy (EuroS\&P) (2020)
+
+\bibitem{WOV}
+Li, J., Li, G.: Enforced winner-only disclosure: Verifiable threshold decisions
+  for weighted on-chain governance. Cryptology ePrint Archive, Paper 2026/1773
+  (2026)
+
+\bibitem{MS26}
+Majenz, C., Sharma, J.: Security of the {Fischlin} transform in quantum random
+  oracle model. Cryptology ePrint Archive, Paper 2026/311 (2026)
+
+\bibitem{Wabartha25}
+Wabartha, C.: Post-Quantum Secure Instantiation of the {Ordinos} E-Voting
+  System. Master's thesis, University of Stuttgart (2025)
+
+\bibitem{Zha12}
+Zhandry, M.: How to construct quantum random functions. In: FOCS 2012. pp.
+  679--687 (2012), full version: ECCC TR12-140
+
+\bibitem{Zha12ibe}
+Zhandry, M.: Secure identity-based encryption in the quantum random oracle
+  model. In: CRYPTO 2012. pp. 758--775. LNCS (2012)
+
+\bibitem{ZZLP25}
+Zyskind, G., Zarchy, D., Leibovich, M., Peikert, C.: High-throughput
+  universally composable threshold {FHE} decryption. In: ACM CCS 2025 (2025)
+
+\end{thebibliography}

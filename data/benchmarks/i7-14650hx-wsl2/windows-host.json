@@ -1,0 +1,8 @@
+{
+  "cpu": "Intel(R) Core(TM) i7-14650HX",
+  "physical_cores": 16,
+  "logical_processors": 24,
+  "physical_memory_bytes": 34124718080,
+  "windows_version": "10.0.26300",
+  "windows_build": "26300"
+}

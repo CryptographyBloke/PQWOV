@@ -1,0 +1,22 @@
+\section{Extended Experimental Measurements}\label{app:experiments}
+This appendix reports the complete empirical tables supporting \cref{sec:eval}, all measured on the
+Intel Core i7-14650HX / WSL2 testbed across the deterministic evaluation matrix:
+\cref{tab:wire} compares default 40-byte versus compact 8-byte $\F_p$ MPC wire openings;
+\cref{tab:grid} reports the 36-configuration zero-RTT parameter sweep across
+$n \in \{8,64,256,1024\}$, $L_w \in \{8,64,256\}$, and $a \in \{3,5,9\}$;
+\cref{tab:util} details pairwise $\PiOLE$ ring-batch utilization ($16{,}384$ slots per batch);
+\cref{tab:ballots} reports single-core $R_{\mathsf{ballot}}$ proving and verification costs across
+weight bit-widths; and \cref{tab:b3b} compares standalone input-consistency proof sizes (baseline B3b)
+against complete two-shot $\PiDtD$ trustee proof transcripts.
+
+\paragraph{Topology note on kernel-paced bandwidth runs.}
+In \cref{tab:bw} and \cref{fig:rtt}(b), Linux \texttt{SO\_MAX\_PACING\_RATE} paces each party's TCP
+socket to the local loopback relay bidirectionally at $1$\,Gbit/s or $100$\,Mbit/s. Under this star
+relay topology, a broadcast payload is uploaded once by its sender and downloaded individually by each
+recipient; a direct mesh deployment without a relay would instead upload $a-1$ copies from the sender.
+
+\input{tables/wire.tex}
+\input{tables/grid.tex}
+\input{tables/utilization.tex}
+\input{tables/ballots.tex}
+\input{tables/b3b.tex}

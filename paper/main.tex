@@ -1,0 +1,738 @@
+% PQ-WOV submission manuscript.
+% Every technical claim maps strictly to paper/claims.md and spec/pq-wov-spec.md (v0.5 + v0.6).
+% Quantitative macros and generated tables originate from authoritative raw benchmark logs.
+\documentclass[runningheads]{llncs}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\usepackage[capitalise]{cleveref}
+\usepackage{adjustbox}
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Rq}{R_q}
+\newcommand{\Rp}{R_p}
+\newcommand{\Fpq}{\mathcal{F}_{\mathsf{PQWOV}}}
+\newcommand{\Foff}{\mathcal{F}^{\mathsf{mal}}_{\mathsf{Offline}}}
+\newcommand{\FBB}{\mathcal{F}_{\mathsf{BB}}}
+\newcommand{\PiDtD}{\Pi_{\mathsf{PA\text{-}DtD}}}
+\newcommand{\PiOLE}{\Pi_{\mathsf{MalOLE}}}
+\newcommand{\DecCirc}{\mathsf{DecCirc}}
+\newcommand{\ctx}{\mathsf{ctx}}
+\newcommand{\sid}{\mathsf{sid}}
+\newcommand{\seal}{\mathsf{seal}}
+\newcommand{\status}[1]{{\small\textsf{[#1]}}}
+
+\input{tables/numbers.tex}
+
+\begin{document}
+
+\title{PQ-WOV: Publicly Auditable Winner-Only\texorpdfstring{\\}{ }Voting with Post-Quantum
+Historical Privacy}
+\titlerunning{PQ-WOV: Publicly Auditable Winner-Only Voting}
+\author{Anonymous Submission}
+\authorrunning{Anonymous}
+\institute{}
+\maketitle
+
+\begin{abstract}
+In token-weighted governance, binary proposals pass when weighted support $W=\sum_{i=1}^n v_i w_i$
+reaches a fixed threshold $\tau$, yet publishing $W$ alongside public weights often exposes
+individual votes. We present PQ-WOV, a lattice-based \emph{decrypt-to-decision} protocol that
+publishes only $b=[W\ge\tau]$, leaks no tally information beyond what follows from $b$ and public
+participation metadata to any coalition of fewer than all $a$ trustees, and lets anyone verify that
+an accepted decision matches an exact sealed ballot board even when all trustees are malicious.
+Ballots are ring-LWE ciphertexts carrying BCS-Ligero proofs for
+weights up to 256 bits. Trustees locally round decryption shares without noise flooding and evaluate
+an $\F_p$ threshold circuit, linking key shares, rounded shares, and MPC wires in one commitment per
+trustee. Active dealer-free preprocessing combines circuit-private lattice OLE with a five-fold
+$\F_p$ sacrifice, cutting multiplication cost from $50$ to $6$ $\F_p$ products per gate and pair. We
+verify the integer-to-circuit correctness core and QROM sacrifice grinding bounds in Lean~4
+(\LeanAudited{} theorems, \CorrWorkQ{}-bit QROM work factor), prove classical active privacy and
+simulation-based \emph{harvest-now-decrypt-later} (HNDL) privacy, and isolate the extraction barrier
+leaving active quantum privacy open. For $1024$ 64-bit ballots and $a=3$ trustees at 50\,ms RTT, the
+trustee session takes \KThreeTime\,s (\BwThreeHundred\,s at 100\,Mbit/s link pacing) and the full
+pipeline takes \PipeTotal\,s.
+\keywords{electronic voting \and weighted governance \and decrypt-to-decision \and lattice
+cryptography \and publicly auditable MPC \and formal verification}
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+Consider a decentralized autonomous organization (DAO) or shareholder committee voting on a fixed
+treasury grant. A pre-voting snapshot assigns each registered participant $i$ a public integer weight
+$w_i \in [0, 2^{L_w})$, participating voters cast binary choices $v_i \in \{0,1\}$, and execution
+depends solely on whether weighted support $W = \sum_{i=1}^n v_i w_i$ reaches a threshold $\tau$,
+that is, $b = [W \ge \tau] \in \{0,1\}$.
+
+Encrypting ballots fails to protect voter privacy if the protocol reveals the exact aggregate $W$.
+Public weights break voter symmetry: for weights $(1, 2, 4, 8, 16)$, disclosing $W = 26$ uniquely
+identifies the supporting coalition $2 + 8 + 16$. Real governance distributions suffer severe
+inference because token balances carry high precision (typically 18 decimals, $>60$ bits) and strong
+whale concentration. Across $3{,}844$ proposals in $31$ DAOs, Breckenridge et al.~\cite{BPrivacy}
+show that even under hypothetical ballot secrecy, whale elimination and subset-sum search on exact
+tallies expose at least one vote in $81.0\%$ of proposals and \emph{all} votes in $29.2\%$ ($90.1\%$
+when $\le 45$ voters participate). Exact tallies and margins also enable verifiable payouts in
+tally-conditioned vote buying, formalized by B-Privacy~\cite{BPrivacy}. When execution needs only
+$b$, enforcing \emph{winner-only disclosure}~\cite{WOV} suppresses raw totals, partial sums, and
+non-pivotal margins. Any inference mathematically implied by $b$ itself together with public
+weights, $\tau$, and participation (such as identifying a pivotal voter whose weight is needed to
+cross $\tau$) is inherent to releasing the outcome; cryptographically, we target
+\emph{tally-disclosure privacy}, ensuring zero additional leakage from ciphertexts or transcripts
+beyond $b$ and public participation metadata (rather than receipt-freeness or coercion resistance).
+
+Enforcing winner-only disclosure for long-lived governance imposes three joint requirements. First,
+on-chain ballot boards are permanent records: an adversary who archives public ciphertexts and
+transcripts today and later acquires a quantum computer (\emph{harvest-now-decrypt-later}, HNDL) must
+learn nothing beyond $b$ and public participation metadata. Second, talliers themselves must not
+reconstruct $W$: below-threshold coalitions of up to $a-1$ of $a$ trustees must gain no tally
+information beyond what $(b, \tau)$ and public participation already imply, keeping $W$, partial
+sums, and $W-\tau$ otherwise hidden. Third, because
+outcomes trigger irreversible actions, any observer must verify that an accepted bit equals
+$[W\ge\tau]$ for the \emph{exact} sealed ballot board, even if all $a$ trustees and the board
+publisher collude.
+
+\paragraph{Prior work and technical challenges.}
+Existing systems leave an exact gap across these properties (\cref{sec:related}). WOV~\cite{WOV}
+achieves weighted winner-only disclosure with all-malicious correctness and below-threshold trustee
+privacy via bit-wise ElGamal and CGY gates~\cite{CGY22}, but relies on DDH (broken by Shor's
+algorithm) and $O(n L_w)$ group ciphertexts. Post-quantum tally-hiding protocols address unweighted
+rules under different trust models: PQKryvos~\cite{PQKryvos} proves dishonest-tallier verifiability
+(under an honest board and scheduler) and \emph{execution-time} quantum privacy---stronger in timing
+than HNDL---but is only \emph{publicly} tally-hiding, as talliers decrypt the full tally internally;
+PQ-Ordinos~\cite{Ordinos,Wabartha25} hides unweighted tallies from trustees at the cost of
+exponential noise flooding; and threshold-FHE elections~\cite{BNS25} reveal partial tallies and
+assume verifiable decryption. Meanwhile, replacing ElGamal with ring-LWE (RLWE) or invoking generic
+publicly auditable MPC (PA-MPC)~\cite{BZ26} faces three obstacles: (i)~avoiding super-polynomial
+noise flooding when turning summed RLWE ciphertexts into secret-shared comparator inputs; (ii)~binding
+voter credentials, 256-bit weights, the sealed board, decryption shares, and MPC wires without cross-proof
+gaps; and (iii)~taming dealer-free malicious lattice OLE~\cite{dCKKLMS24}, where standard $\F_{p^5}$
+extension-field sacrifice costs $50$ base-field products per gate and pair.
+
+\paragraph{Contributions.}
+We construct \textbf{PQ-WOV} ($\PiDtD$ with $\PiOLE$), a lattice-based \emph{decrypt-to-decision}
+protocol in which trustees locally round threshold-shifted decryption shares behind $\gamma$ guard
+bits and evaluate only the top carry bit inside a publicly auditable $\F_p$ circuit:
+\begin{enumerate}
+\item \emph{Publicly auditable weighted decrypt-to-decision with HNDL privacy}
+(\cref{sec:overview,sec:model,sec:construction,sec:security}). We define $\Fpq$, accepted-result
+correctness, and simulation-based sequential HNDL privacy against classical active execution
+adversaries followed by QRO quantum distinguishers. $\PiDtD$ binds Poseidon2 registration,
+limb-encoded RLWE ballots, a sealed board, flooding-free local rounding, and two-phase $\F_p$ MPC
+via a board-derived session ID and \emph{one} BCS-Ligero commitment per trustee. We prove classical
+active (\cref{thm:priv}) and HNDL privacy (\cref{thm:hndl}), and isolate the online-extraction
+barrier for active quantum privacy (\cref{sec:pqactive}).
+\item \emph{Repeated base-field sacrifice and machine-checked QROM bounds}
+(\cref{sec:ov-sac,sec:prep,sec:sec-corr}). Checking one $\F_p$ triple against $\kappa=5$ auxiliary
+triples exploits the observation that any nonzero main error $\delta\ne 0$ admits \emph{at most one}
+passing challenge vector in $\F_p^\kappa$ regardless of auxiliary error correlations. We prove the
+multi-gate QROM grinding bound $|\F|^{-\kappa}(1+2\sqrt{qQ})^2$ (\cref{thm:sac}) together with a
+general $k$-bad-challenge Fiat--Shamir QROM bound (\cref{thm:fscheck}) in Lean~4, cutting OLE
+products from $50$ to $6$ per gate and pair ($\SpeedThree\times$--$\SpeedNine\times$ faster sessions,
+$\TrafficThree\times$--$\TrafficNine\times$ less relay traffic).
+\item \emph{Formalized correctness core, property-separated budget, and evaluation}
+(\cref{sec:sec-budget,sec:formal-impl,sec:eval}). Lean~4 proofs (\LeanAudited{} audited theorems)
+verify integer semantics, limb lifting, local rounding, arithmetic circuits up to $L_w=256$, privacy
+masking lemmas, and budget inequalities (\CorrWorkQ{}-bit QROM correctness work factor). Across
+\NumRunsAll{} multi-process Rust runs, $1024$ 64-bit ballots with $a=3$ trustees decide in
+\KThreeTime\,s per session and \PipeTotal\,s end to end.
+\end{enumerate}
+
+\paragraph{Attribution and scope.}
+We build on circuit-private BFV OLE with bidirectional proofs~\cite{dCKKLMS24}, local share
+rounding~\cite{BKS19}, and BCS-Ligero~\cite{Ligero,CMS19,DFMS19}. An exact rational-center Gaussian
+sampler extending~\cite{CKS20} and per-property budget accounting serve as supporting adaptations.
+In baseline B3b (composing an input-consistency proof with generic PA-MPC~\cite{BZ26,VOLEitH}), the
+standalone input-consistency proof alone is \BthreebProof\,MB per trustee versus
+\TrusteeProofMin--\TrusteeProofMax\,MB for PQ-WOV's complete trustee proof with openings, so we
+claim no order-of-magnitude size reduction over B3b; our gains are single-commitment binding,
+dealer-free preprocessing, and formal correctness. We do not
+claim execution-time quantum privacy under $\PiOLE$, forward secrecy, guaranteed output delivery,
+constant-time sampling, on-chain proof verification, or wide-area multi-host measurements.
+
+\section{Related Work and Comparative Positioning}\label{sec:related}
+\Cref{tab:related} compares PQ-WOV with the closest verifiable tally-hiding voting systems.
+WOV~\cite{WOV} is our direct functional predecessor, enforcing weighted winner-only disclosure against
+all-malicious trustees and below-threshold trustee coalitions via exponential ElGamal and CGY
+gates~\cite{CGY22}, but its DDH privacy fails against HNDL quantum adversaries.
+
+\begin{table}[t]\centering
+\caption{Closest verifiable tally-hiding systems under their stated models. ``All-malicious
+correctness'': accepted results remain valid when all trustees (talliers) are corrupt. ``Trustee
+tally hiding'': below-threshold coalitions learn nothing beyond the specification output.}
+\label{tab:related}\scriptsize\setlength{\tabcolsep}{3pt}
+\newcolumntype{R}[1]{>{\raggedright\arraybackslash}p{#1}}
+\begin{tabular}{@{}R{1.85cm}R{2.2cm}R{2.7cm}R{2.55cm}R{1.95cm}@{}}\toprule
+System & Output \& weights & Privacy: adversary \& assumptions & All-malicious correctness & Trustee tally hiding\\\midrule
+WOV~\cite{WOV} & $b=[W\ge\tau]$; weighted & Classical PPT; fixed-base DDH & Yes (on-chain ballots) & Yes ($< q_{\mathrm{dec}}$)\\
+PQKryvos~\cite{PQKryvos} & $f_{\mathrm{res}}(T)$, flexible; unweighted & Execution-time QPT; IND-CCA2 PKE, BDLOP, Ligero & Yes, honest board \& scheduler (Thm.~5) & No: talliers compute $T$ (Thm.~6)\\
+PQ-Ordinos~\cite{Ordinos,Wabartha25} & Tally-hiding rules; unweighted & Regev-style LWE in Ordinos model & Inherited from Ordinos (honest board, scheduler) & Yes (noise flooding)\\
+TFHE voting~\cite{BNS25} & Complex rules; unweighted & Threshold FHE (pairing ZKPoKs in prototype) & If threshold decryption is verifiable & Partial tallies opened\\
+PQ-WOV & $b=[W\ge\tau]$; up to 256-bit weights & Classical active \& HNDL; RLWE & Yes, non-equivocating board ($\FBB$) & Yes ($\le a-1$ of $a$)\\\bottomrule
+\end{tabular}
+\end{table}
+
+Among post-quantum systems, PQKryvos~\cite{PQKryvos} supports flexible unweighted rules (e.g., Borda,
+IRV, Condorcet, Majority Judgment) and proves dishonest-tallier verifiability (Theorem~5) and
+execution-time QPT ballot privacy (Theorem~6). Its quantum timing model is stronger than HNDL,
+whereas PQ-WOV hides the tally from up to $a-1$ trustees (PQKryvos talliers reconstruct $T$ in the
+clear) and handles up to 256-bit weights. PQ-Ordinos~\cite{Ordinos,Wabartha25} instantiates Ordinos
+with Regev-style LWE---inheriting verifiability without honest trustees and trustee tally
+hiding---but targets unweighted counts, requires exponential noise flooding, and evaluates a passive
+prototype with trusted setup. Threshold-FHE elections~\cite{BNS25} evaluate unweighted tallies while
+revealing partial counts and assuming verifiable decryption. Flooding-free threshold FHE
+decryption~\cite{BKS19,ZZLP25,Ajax,DKOP26} reconstructs full plaintexts rather than a secret-shared
+predicate. Generic UC PA-MPC from OLE and VOLE-in-the-head (BZ26~\cite{BZ26,VOLEitH}), when paired
+with a separate input-consistency proof (baseline B3b, \cref{sec:eval}), leaves cross-commitment
+linkage and dealer-free active lattice OLE open.
+
+\section{Design Overview}\label{sec:overview}
+\Cref{fig:workflow} summarizes the PQ-WOV lifecycle. Four technical ideas structure the protocol.
+
+\begin{figure}[t]\centering
+\includegraphics[width=\linewidth]{figures/fig_workflow.pdf}
+\caption{PQ-WOV decrypt-to-decision workflow. Each trustee $T_j$ binds its RLWE key share $s_j$,
+privately rounded shares $h_{j,k}$, and $\PiOLE$ $\F_p$ triple shares inside one BCS-Ligero commitment
+$\mathsf{root}_j$, while $\sid$ locks computation to the audited sealed-board sum $\Sigma$.}
+\label{fig:workflow}
+\end{figure}
+
+\subsection{Decrypt-to-Decision via Local Rounding}\label{sec:ov-dtd}
+For $W = \sum_{i=1}^n v_i w_i < 2^{L'}$ and $\tau \le 2^{L'}$, adding the public complement
+$2^{L'} - \tau$ turns threshold comparison into extracting a single most significant bit (MSB):
+\begin{equation}\label{eq:msb-shift}
+b = [W \ge \tau] \;=\; \Bigl\lfloor \frac{W + 2^{L'} - \tau}{2^{L'}} \Bigr\rfloor \in \{0,1\}.
+\end{equation}
+To accommodate weights up to $L_w=256$ inside the 64-bit Goldilocks prime $p = 2^{64}-2^{32}+1$
+(shared across the ballot ring $\Rp = \Z_p[X]/(X^N+1)$, Ligero, and MPC), each voter splits
+$v_i w_i = \sum_{k=0}^{K-1} x_{i,k} 2^{\beta k}$ into $K$ radix-$2^\beta$ limbs and encodes each limb
+at scale $\approx p/M$ ($M = 2^{\ell_p}$). Summing the $n$ ciphertexts and adding the half-ulp-centered
+public offsets $\mathrm{off}_k = \lfloor(p(2c_k+1)+M)/(2M)\rfloor$ of
+$2^{L'}-\tau = \sum_{k<K} c_k 2^{\beta k}$ (with top digit $c_{K-1}$ carrying the upper remainder)
+yields $C_{\mathsf{agg}} = (c_0^{\mathsf{agg}}, c_1^{\mathsf{agg}})$,
+whose $k$-th slot encodes the uncarried sum $S_k = c_k + \sum_{i=1}^n x_{i,k} < M$ (enforced by the
+per-limb no-wrap bound $n(2^\beta-1)+c_k < M$).
+
+Under additive key sharing $s = \sum_{j=0}^{a-1} s_j$, trustee $T_j$'s noisy phase share
+$\varphi_{j,k} = ([j=0]c_{0,k}^{\mathsf{agg}} - (c_1^{\mathsf{agg}} s_j)_k) \bmod p$ satisfies
+$\sum_{j=0}^{a-1} \varphi_{j,k} \equiv \mathrm{enc}^*_k + e_k \pmod p$, where
+$|2M\,\mathrm{enc}^*_k - p(2S_k+1)| \le M$ and $|e_k| \le B$ bounds total ballot and encoding noise.
+Publishing $\varphi_{j,k}$ would require super-polynomial noise flooding and expose $W$. Instead,
+with $\gamma = \lceil\log_2 a\rceil + 1$ guard bits ($G' = 2^{\gamma-1} \ge a$) and word width
+$\ell_r = \ell_p + \gamma$, each $T_j$ locally rounds
+\begin{equation}\label{eq:local-round}
+h'_{j,k} = \Bigl\lfloor \frac{2^{\ell_r}\varphi_{j,k} + (p-1)/2}{p} \Bigr\rfloor,
+\qquad h_{j,k} = h'_{j,k} \bmod 2^{\ell_r}.
+\end{equation}
+Under the public gap condition $G' M(2B+1) + a D < p G'$ (where $D$ bounds integer-division slack),
+the $a$ local discretization errors plus scaled RLWE noise stay below $2^{\gamma-1}$, never crossing
+the $+2^{\gamma-1}$ center offset:
+\begin{equation}\label{eq:rps-exact}
+\Bigl\lfloor \frac{(\sum_{j=0}^{a-1} h_{j,k}) \bmod 2^{\ell_r}}{2^\gamma} \Bigr\rfloor = S_k.
+\end{equation}
+Keeping $h_{j,k}$ private, $T_j$ feeds the bits of $h_{j,k}$ as its own additive shares into an $\F_p$
+arithmetic circuit $\DecCirc$ that sums the $a$ words modulo $2^{\ell_r}$, drops the $\gamma$ guard
+bits, propagates carries across limbs, and outputs shares $[b]_j$ of the index-$L'$ MSB. To prevent a
+cheating trustee from shifting its input by $\Delta$ to learn $[W+\Delta \ge \tau]$, outputs release
+in \emph{two phases}: all trustees' \textbf{shot-0} proofs (key, rounding, and MPC gate openings)
+must verify before any output share $[b]_j$ opens with its \textbf{shot-1} proof.
+
+\subsection{End-to-End Binding to the Sealed Ballot Board}\label{sec:ov-bind}
+Public auditability against all-malicious trustees requires locking $b$ to the exact admitted ballot
+set via the chain $\ctx \to \seal \to \Sigma \to \sid \to \{\mathsf{root}_j\} \to b$. Each ballot
+proof $\pi^B_i$ binds to the poll context $\ctx$ (fixing snapshot root $\mathsf{rt}$, $\tau$, and
+$H(\mathsf{pk})$) and exposes a nullifier $\nu_i$. Admitted blobs are content-addressed and folded
+into the on-chain hash accumulator $\seal$. Trustees and auditors verify $\seal$ and the board
+ciphertext sum $\Sigma = (\Sigma c_0, \Sigma c_1)$ before deriving
+\begin{equation}\label{eq:sid}
+\sid = H\bigl(\texttt{"PQWOV/session/v1"} \parallel \ctx\text{-digest} \parallel \seal \parallel \Sigma\bigr).
+\end{equation}
+Finally, each $T_j$ commits a \emph{single} BCS-Ligero matrix $\mathsf{root}_j$ containing $s_j$,
+$\varphi_{j,k}$, $h'_{j,k}$, and all $\F_p$ Beaver shares; the MPC input wires are literally the low
+$\ell_r$ bit coordinates of $h'_{j,k}$ in $\mathsf{root}_j$, closing cross-proof witness substitution
+by construction.
+
+\subsection{Repeated Base-Field Sacrifice and QROM Grinding Bound}\label{sec:ov-sac}
+Pairwise lattice OLE ($\PiOLE$) generates Beaver triples without a dealer, up to adversarial additive
+errors $\delta = c - ab$. Achieving a 128-bit QROM work factor via a single sacrifice over $\F_{p^5}$
+requires $25$ base-field products per triple ($50$ $\F_p$ products per gate and pair). Instead, we
+keep all triples in $\F_p$ and check one main triple $(a,b,c)$ against $\kappa=5$ auxiliary triples
+$(x_r, y_r, z_r)$ with challenges $(\chi_1,\dots,\chi_\kappa) \in \F_p^\kappa$ squeezed after all
+$\{\mathsf{root}_j\}$ are committed. Opening $\rho_r = \chi_r a - x_r$ and $\sigma_r = b - y_r$,
+check $r$ tests
+\begin{equation}\label{eq:sac-check}
+Z_r \;=\; \chi_r c - z_r - \sigma_r x_r - \rho_r y_r - \sigma_r \rho_r
+\;=\; \chi_r \delta - \delta_r \;=\; 0 \quad\text{in }\F_p,
+\end{equation}
+where $\delta_r = z_r - x_r y_r$. If $\delta \ne 0$, invertibility in $\F_p$ forces the unique
+passing challenge vector
+\begin{equation}\label{eq:unique-chi}
+(\chi_1,\dots,\chi_\kappa) \;=\; (\delta_1\delta^{-1},\,\dots,\,\delta_\kappa\delta^{-1}) \in \F_p^\kappa
+\end{equation}
+regardless of adversarial correlations among $(\delta, \delta_1,\dots,\delta_\kappa)$.
+Moreover, any bad committed state has a deterministic \emph{first} bad gate $g^*$, so the bad
+challenge density at every hashed state is at most $p^{-\kappa}$ with \emph{no} union bound over
+gates or sessions. Our machine-checked QROM bound $p^{-\kappa}(1+2\sqrt{qQ})^2$ (\cref{thm:sac})
+matches $\F_{p^5}$ soundness using only $1+\kappa = 6$ $\F_p$ products per gate and pair.
+
+\subsection{Two-Stage Historical Privacy vs.\ Active Quantum Extraction}\label{sec:ov-hndl}
+In HNDL privacy (\cref{def:hndl}), a classical active adversary $A_1$ executes sequential polls and
+passes the full archive to a QPT distinguisher $A_2$ with QRO access. Because $S$ interacts with
+$A_1$ classically, straight-line Ligero extraction, rewinding extraction of $\PiOLE$'s
+$\mathsf{PoK}_2$, and high-entropy RO programming all complete \emph{before} $A_1$ halts. Against
+$A_2$'s quantum queries to the resulting static oracle table $T$, our RLWE and PRG reductions overlay
+$T$ onto a $4q_2$-wise independent function $f$, which is indistinguishable from a random oracle to
+$A_2$~\cite{Zha12ibe,Zha12}. By contrast, an \emph{execution-time} quantum adversary forbids
+rewinding during $\PiOLE$, while $\mathsf{PoK}_2$'s RLWE-ciphertext first message prevents hash-based
+QROM online extraction~\cite{DFMS21}, leaving active quantum privacy open (\cref{sec:pqactive}).
+
+\section{System Model and Security Definitions}\label{sec:model}
+\paragraph{Parties, channels, and poll context.}
+Voters, $a$ trustees $T_0,\dots,T_{a-1}$, a board publisher, and read-only auditors interact over an
+authenticated, append-only, non-equivocating bulletin board $\FBB$ and authenticated non-confidential
+point-to-point links (all $\PiOLE$ messages are RLWE ciphertexts). The adversary schedules messages
+and may abort. A poll context
+$\ctx = (\mathsf{poll}, \mathsf{rt}, \tau, H(\mathsf{pk}), H(\mathsf{params}), n_{\max})$ fixes the
+poll ID, Poseidon2 registration root $\mathsf{rt}$ binding $(\mathsf{cred}_i, w_i)$ with
+$w_i \in [0,2^{L_w})$, threshold $\tau$, joint public key hash, parameter hash, and ballot cap
+$n_{\max}$. Admitted ballots $i \in \{1,\dots,n\}$ carry $v_i \in \{0,1\}$, defining
+$W = \sum_{i=1}^n v_i w_i$ and $b = [W \ge \tau]$.
+
+\paragraph{Corruption, tiers, and configurations.}
+Accepted-result correctness allows corruption of \emph{all} $a$ trustees, the publisher, and any
+voters. Privacy allows static corruption of at most $a-1$ trustees, the publisher, and any voters,
+assuming uncorrupted long-term key shares and seeds remain secret after the poll (no forward secrecy).
+We consider \emph{S-CLASSICAL} (classical PPT, ROM), \emph{S-HNDL} (\cref{def:hndl}), and
+\emph{S-PQ-ACTIVE} (execution-time QPT, QROM) under two parameter sets differing only in $\PiOLE$'s
+$\Sigma$-proof repetitions: \emph{C-CLASSICAL} ($\ell=10$, default in benchmarks) and \emph{C-QROM}
+($\ell=19$). Because forged OLE proofs at worst yield bad triples caught by \cref{eq:sac-check},
+accepted-result correctness is independent of $\ell$ and reaches a \CorrWorkQ{}-bit QROM work factor
+in both configurations; $\ell$ affects only privacy witness extraction.
+
+\begin{definition}[Ideal functionality $\Fpq$]\label{def:func}
+For context $\ctx$, $\Fpq$ records pairs $(\mathsf{cred}_i, v_i)$ ($v_i \in \{0,1\}$) from voters
+(corrupted inputs
+chosen by the adversary), lets the adversary choose the admitted subset $I$ ($n = |I| \le n_{\max}$),
+computes $b = [\sum_{i\in I} v_i w_i \ge \tau]$, and hands $(L, b)$ to the adversary, who may
+deliver $b$ or abort ($\bot$). The leakage $L$ comprises public parameters, $\ctx$, $n$, admitted
+nullifiers, participation and weights, and corrupted states. $\Fpq$ answers one query per $\ctx$.
+\end{definition}
+
+Public admitted nullifiers let excluded voters detect censorship, while pivotal-voter inference from
+$b$ is permitted by $\Fpq$. Honest trustees run $\PiDtD$ at most once per $\ctx$ after verifying
+$\seal$ and $\Sigma$.
+
+\begin{definition}[Accepted-result correctness]\label{def:arc}
+A protocol has accepted-result correctness with error $\varepsilon(T)$ if, for every adversary
+controlling all $a$ trustees, the publisher, and any voters and making at most $T$ RO queries
+(total and point queries in QROM), public verification accepts $\hat b \ne [W \ge \tau]$ for the
+on-chain sealed board with probability at most $\varepsilon(T)$.
+\end{definition}
+
+\begin{definition}[HNDL privacy]\label{def:hndl}
+A classical PPT execution adversary $A_1$ statically corrupts at most $a-1$ trustees, the publisher,
+and any voters, adaptively chooses honest votes across polynomially many sequential polls under the
+same keys, and outputs a classical state $\mathsf{st}$ containing all public records (chain anchors,
+board blobs and proofs, DKG, $\PiOLE$, MPC transcripts, and trustee proofs) and corrupted states. A
+protocol is \emph{HNDL-private} with error $\varepsilon$ if for every $A_1$ there exists a classical
+expected-polynomial-time simulator $S$, interacting only with $\Fpq$ (receiving $(L,b)$ per poll) and
+programming the RO classically, such that every QPT distinguisher $A_2$ with QRO access distinguishes
+$(\mathsf{st}_{\mathrm{real}}, \mathcal{O}_{\mathrm{real}})$ from
+$(\mathsf{st}_{\mathrm{sim}}, \mathcal{O}_{\mathrm{sim}})$ with advantage at most $\varepsilon$.
+\end{definition}
+
+As a game-based corollary, for any honest vote assignments $V_0, V_1$ with identical participation
+and weights, $A_2$ cannot distinguish which was used provided the admitted ballots yield the same
+decision $b$ under both (\cref{app:hndl}).
+
+\section{Cryptographic Preliminaries}\label{sec:prelim}
+\paragraph{Rings, RLWE, and exact Gaussians.}
+Let $R_d = \Z[X]/(X^d+1)$. Ballots and keys use $\Rp = R_N / p R_N$ with $N=4096$, Goldilocks prime
+$p = 2^{64}-2^{32}+1$, ternary secrets $\{-1,0,1\}^N$, and $\mathrm{CBD}(2)$ noise $[-2,2]^N$.
+Preprocessing $\PiOLE$ uses $R_{\mathrm{ole}} = R_{N_{\mathrm{ole}}} / q_{\mathrm{ole}} R_{N_{\mathrm{ole}}}$
+with $N_{\mathrm{ole}} = 2^{14}$ and four-prime RNS modulus $q_{\mathrm{ole}} = p q_2 q_3 q_4$
+($\log_2 q_{\mathrm{ole}} = 222.0$, $\Delta = q_{\mathrm{ole}}/p$; appendix tables write $(n,q)$
+locally for $(N_{\mathrm{ole}}, q_{\mathrm{ole}})$). Discrete Gaussians $\mathcal{N}_\Z(\mu,\sigma^2)$
+and integer-coset Gaussians on $r_0 + p\Z$ ($r_0 \in [0,p)$, reduced via $r = r_0 + p z$ to
+rational-center $\Z$-Gaussians at $\mu = -r_0/p$) are sampled with zero statistical error by our
+extension of~\cite{CKS20} (\cref{app:sampler}).
+
+\paragraph{BCS-Ligero, QROM $\Sigma$-proofs, and Beaver triples.}
+BCS-Ligero~\cite{Ligero} with SHA-512 salted-leaf Merkle trees, $\F_{p^5}$ challenges, block length
+$k=4096$, payload $\ell_{\mathrm{L}}=2048$, and $t=899$ opened columns achieves
+$\varepsilon_{\mathrm{rbr}} = 2^{-269.2}$ and QROM soundness $O(T^2 \varepsilon_{\mathrm{rbr}})$~\cite{CMS19}.
+Proving two shots against one root $\mathsf{root}_j$ obeys rules M1--M6: proximity and quadratic
+tests run once in shot-0; each shot uses fresh linear blinding rows; $k - \ell_{\mathrm{L}} = 2048
+\ge 2t$ preserves joint column uniformity across both shots; roots refresh per $\sid$; and shot-0
+verifies before shot-1. In $\PiOLE$, $\ell$-fold $\Sigma$-proofs use monomial challenges $X^m$
+($m < 2N_{\mathrm{ole}}$) with QROM soundness loss $\le 6 T^2 (2N_{\mathrm{ole}})^{-\ell}$ via
+measure-and-reprogram~\cite{DFMS19}. Additive $\F_p$ Beaver multiplication on $([a],[b],[c=ab])$
+opens $d = u-a, e = v-b$ to form $[uv] = [c] + d[b] + e[a] + de$.
+
+\section{The PQ-WOV Protocol}\label{sec:construction}
+\Cref{tab:params} (\cref{app:params}) lists all concrete parameters.
+
+\subsection{Setup, Proof-Carrying Ballots, and Sealed Board}\label{sec:proto-ballots}
+\paragraph{DKG and snapshot tree.}
+From public $A \in \Rp$, each trustee $T_j$ samples ternary $s_j$ and $\mathrm{CBD}(2)$ $e_j$,
+commits-then-opens $b_j = A s_j + e_j$ with a Ligero proof $\pi^K_j$ of bit-represented norms
+($R_{\mathsf{key}}$), and checks all $\pi^K_{j'}$ to set $\mathsf{pk} = (A, b_{\mathsf{pk}} =
+\sum_j b_j)$. Voter credentials $\mathsf{cred}_i = H_{\mathsf{cred}}(\sigma_i)$ ($\sigma_i \in \F_p^4$)
+and weights $w_i$ populate a depth-20 Poseidon2 Merkle tree (384-bit digests~\cite{Poseidon2}) with
+root $\mathsf{rt}$.
+
+\paragraph{Ballot relation $R_{\mathsf{ballot}}$ and sealed board.}
+To vote $v_i \in \{0,1\}$ under $\ctx$, voter $i$ derives $\nu_i = H_{\mathsf{null}}(\sigma_i, \mathsf{poll})$,
+sets $x_{i,k} = v_i w_{i,k}$ across $K$ radix-$2^\beta$ limbs, and enforces the integer scale relation
+\begin{equation}\label{eq:ballot-enc}
+p \cdot x_{i,k} + 2^{\ell_p - 1} = 2^{\ell_p} \cdot \mathrm{enc}_{i,k} + \mathrm{rem}_{i,k},
+\qquad 0 \le \mathrm{rem}_{i,k} < 2^{\ell_p},
+\end{equation}
+via chunked $\F_p$ equations without wrap-around (\cref{app:lean}). Sampling ternary $u_i$ and
+$\mathrm{CBD}(2)$ $e_{1,i}, e_{2,i}$, the voter encrypts $c_{1,i} = A u_i + e_{2,i}$ and
+$c_{0,i} = b_{\mathsf{pk}} u_i + e_{1,i} + \sum_{k<K} \mathrm{enc}_{i,k} X^k \in \Rp$, attaching one
+$\ctx$-bound Ligero proof $\pi^B_i$ of Merkle membership, $\nu_i$, $v_i \in \{0,1\}$,
+\cref{eq:ballot-enc}, and exact encryption norms. The publisher admits $(c_{0,i}, c_{1,i}, \nu_i, \pi^B_i)$
+after checking capacity, $\ctx$, $\mathsf{rt}$, nullifier freshness, and $\pi^B_i$, storing blobs at
+SHA-512 content addresses $\mathsf{addr}_i$, chaining $0$-indexed entries into
+$\mathsf{acc}_{s+1} = H(\mathsf{acc}_s \parallel s \parallel \mathsf{addr}_s \parallel \nu_s)$ from
+$\mathsf{acc}_0 = H(\text{dom}\parallel\ctx\text{-digest})$, and anchoring $\ctx\text{-digest}$ with
+$\seal = H(\text{dom}\parallel\ctx\text{-digest}\parallel n\parallel\mathsf{acc}_n)$ on chain.
+
+\subsection{Decrypt-to-Decision ($\PiDtD$) and Malicious OLE ($\PiOLE$)}\label{sec:proto-dtd}\label{sec:prep}
+\paragraph{Board binding, local rounding, and single commitment.}
+Each trustee $T_j$ verifies $\seal$, checks $H(\mathsf{pk})$ in $\ctx$, computes the board ciphertext
+sum $\Sigma = (\Sigma c_0, \Sigma c_1)$, derives $\sid$ via \cref{eq:sid}, and forms the shifted
+ciphertext $C_{\mathsf{agg}}$ by adding $\sum_{k<K}\mathrm{off}_k X^k$ to $\Sigma c_0$ for
+$2^{L'}-\tau$. Next, $T_j$ computes $\varphi_{j,k}$ and rounded $\ell_r$-bit words $h_{j,k}$ via
+\cref{eq:local-round}, runs $\PiOLE$ for $\sid$ to obtain $6G$ $\F_p$ triple shares ($1$ main plus
+$\kappa=5$ auxiliary per gate), and commits \emph{one} Ligero witness $w_j$ (root $\mathsf{root}_j$)
+packing $(s_j, e_j)$, the bit and chunk witnesses of $\varphi_{j,k}$, $h'_{j,k}$, and $\rho_{j,k}$,
+and all $6G$ triple shares.
+
+\paragraph{Two-phase $\F_p$ MPC execution.}
+After all $\{\mathsf{root}_j\}$ appear on $\FBB$:
+(1)~Trustees squeeze $5G$ challenges $\chi_{g,r} \in \F_p$ by rejection sampling from SHA-512 seeded
+with $\sid$ and $\{\mathsf{root}_j\}$, broadcast canonical 8-byte $\F_p$ shares of $\rho_{g,r}$,
+$\sigma_{g,r}$, and $Z_{g,r}$ (\cref{eq:sac-check}), and abort immediately (discarding triples) if
+any $Z_{g,r} \ne 0$.
+(2)~Using the low $\ell_r$ bits of $h'_{j,k}$ in $w_j$ as private shares, trustees evaluate the folded
+arithmetic comparator $\DecCirc$ (\cref{sec:ov-dtd}) layer by layer over $\F_p$ down to output shares
+$[b]_j$.
+(3)~\emph{Phase~1:} Each $T_j$ posts its shot-0 proof $\pi^0_j$ for $R_{\mathsf{share}} \wedge
+R_{\mathsf{mpc}}$ (certifying $R_{\mathsf{key}}$, local rounding against $C_{\mathsf{agg}}$, and all
+sacrifice and Beaver openings); trustees abort unless all $a$ proofs verify.
+(4)~\emph{Phase~2:} Each $T_j$ posts $[b]_j$ with shot-1 linear proof $\pi^1_j$ ($R_{\mathsf{out}}$)
+against $\mathsf{root}_j$, reconstructing $b = (\sum_j [b]_j) \bmod p \in \{0,1\}$.
+
+\paragraph{Pairwise $\PiOLE$.}
+For each $\sid$ and ordered pair $(i,j)$, $\PiOLE$ packs $16{,}384$ $\F_p$ products per ring batch in
+$R_{\mathrm{ole}}$:
+(1)~$T_i$ derives $p_{1,i}$ from $H(\sid\parallel i)$, posts $p_{0,i}$, encrypts share batches
+$\{c_{i,u}\}_{u<U}$, and broadcasts batched $\mathsf{PoK}_1$ (monomial challenges $X^m$); non-canonical
+RNS residues are rejected upfront.
+(2)~$T_j$ \emph{first} verifies $\mathsf{PoK}_1$. Because monomial-difference extraction
+(\cref{app:monomial}) multiplies by $2/(X^{m_1}-X^{m_2}) \in \{-1,0,1\}[X]/(X^{N_{\mathrm{ole}}}+1)$,
+$\mathsf{PoK}_1$ certifies short-noise witnesses for the \emph{doubled} ciphertexts
+$C_{i,u} = 2 c_{i,u}$ (encrypting $2 a_{i,u} \bmod p$). To cancel that factor of $2$ in the slot
+product, $T_j$ samples each multiplier $r$ from the discrete Gaussian on the integer coset
+$r_0 + p\Z$ with $r_0 = (b_j \cdot 2^{-1}) \bmod p \in [0,p)$, evaluates
+$c'_{j\to i} = r \cdot C_{i,u} + \mathrm{Enc}_{\mathrm{pk}_i}(-R, e')$ (encrypting $a_i b_j - R
+\bmod p$), and sends $(c'_{j\to i}, \mathsf{PoK}_2)$ to $T_i$.
+(3)~$T_i$ \emph{first} verifies $\mathsf{PoK}_2$. Because $\mathsf{PoK}_2$'s monomial extractor
+likewise certifies the bounded-noise affine relation on the doubled response $2 c'_{j\to i}$
+(encrypting $2(a_i b_j - R) \bmod p$) rather than on $c'_{j\to i}$ itself, $T_i$ decrypts
+$2 c'_{j\to i}$ modulo $p$ and multiplies by $2^{-1} \bmod p$ to recover $a_i b_j - R$, never
+inverting $2 \bmod q_{\mathrm{ole}}$.
+Enforcing $\mathsf{PoK}_2$ before decryption closes a concrete selective-failure channel: without
+$\mathsf{PoK}_2$, adding $\lfloor\Delta/2\rfloor$ to one response coefficient causes sacrifice abort
+precisely when $T_i$'s secret noise coefficient is positive (exhibited and blocked in our test suite).
+Each OLE batch serves one $\sid$ and is discarded on abort.
+
+\subsection{Public Verification and On-Chain Anchor Modes}\label{sec:pubver}
+Any auditor holding the chain record $(\ctx\text{-digest}, \seal, b, H(\mathcal{T}))$, board blobs,
+and transcript $\mathcal{T}$ checks $\mathsf{Accept}$: streaming board audit ($\seal$, canonical
+decoding, unique $\nu_i$, all $\pi^B_i$, sum $\Sigma$); $\sid$ and shift $C_{\mathsf{agg}}$ binding;
+key proofs $\pi^K_j$; all $5G$ checks $Z_{g,r}=0$ with recomputed challenges; shot-0 and shot-1
+proofs against $\DecCirc$; and $b = (\sum_j [b]_j) \bmod p \in \{0,1\}$. Off-chain public replay
+gives full cryptographic verifiability under board data availability; our companion contract
+(\texttt{SealedBoard.sol}) anchors digests and counts $k$-of-$m$ auditor attestations rather than
+verifying \BallotProof\,MiB Ligero proofs on chain.
+
+\section{Security Analysis and Concrete Budget}\label{sec:security}
+Status tags distinguish Lean~4 kernel theorems (\cref{app:lean}) from conditional paper reductions
+(\cref{app:proofs}) and machine-checked budget compositions.
+
+\subsection{Accepted-Result Correctness and QROM Grinding}\label{sec:sec-corr}
+\begin{theorem}[Accepted-result correctness, T-ARC-3]\label{thm:arc}
+Under valid public parameters ($n(2^\beta-1)+c_k < M$ and $G'M(2B+1)+aD < pG'$), if
+(i)~every admitted ballot satisfies the extracted integer relation of $R_{\mathsf{ballot}}$ and
+(ii)~the MPC output wire equals $\DecCirc$ over $\F_p$ on the rounded bit coordinates committed in
+$\{\mathsf{root}_j\}$, then any accepted output equals $[W \ge \tau]$ for the sealed board.
+\status{FORMALLY PROVED in Lean: \texttt{thm1\_\allowbreak{}accepted\_\allowbreak{}result\_\allowbreak{}correct}}
+\end{theorem}
+
+Lean's chunk-lifting, local-rounding (\cref{eq:rps-exact}), and folded arithmetic-circuit theorems
+discharge the deterministic implication from~(i)--(ii) to $\hat b = [W\ge\tau]$. Computationally,
+hypothesis~(i) follows from BCS-Ligero soundness~\cite{Ligero,CMS19} and hash collision resistance;
+hypothesis~(ii) follows from shot-0 soundness, the Beaver identity, and our QROM sacrifice bound:
+
+\begin{theorem}[Repeated-sacrifice grinding in the QROM]\label{thm:sac}
+Let committed main errors $\{\delta_g\}$ and auxiliary errors $\{\delta_{g,r}\}$ over $\F$ be
+functions of the hashed state $z$. Any quantum adversary with total query bound $q$ and per-point
+bound $Q$ finds a passing state having some $\delta_g \ne 0$ with probability at most
+$|\F|^{-\kappa}(1+2\sqrt{qQ})^2$ simultaneously across all gates and sessions.
+\status{FORMALLY PROVED in Lean: \texttt{thm2\_\allowbreak{}repeated\_\allowbreak{}sacrifice\_\allowbreak{}qrom}, \texttt{\_\allowbreak{}multigate}}
+\end{theorem}
+
+As shown in \cref{sec:ov-sac}, the first gate $g^*(z)$ with $\delta_{g^*} \ne 0$ fixes at most one
+passing vector in $\F^\kappa$, avoiding any gate-count factor; each SHA-512 challenge squeeze counts
+as one query in $q$. Generalizing from $k=1$ to $k$ bad challenges per state yields a reusable
+machine-checked QROM tool for sacrifice, MAC, and polynomial checks:
+
+\begin{theorem}[Fiat--Shamir checks with few bad challenges]\label{thm:fscheck}
+If every hashed state $z$ has at most $k < |Y|$ bad challenges in $Y$, a quantum adversary with total
+query bound $q$ and point bound $Q$ finds a passing bad state with probability at most
+$\frac{k}{|Y|}(1+2\sqrt{qQ})^2$; for degree-$\le d$ polynomial zero tests over $\F$, at most
+$\frac{d}{|\F|}(1+2\sqrt{qQ})^2$.
+\status{FORMALLY PROVED in Lean: \texttt{fs\_\allowbreak{}check\_\allowbreak{}qrom}, \texttt{poly\_\allowbreak{}check\_\allowbreak{}qrom}}
+\end{theorem}
+
+\begin{corollary}\label{cor:arc}
+PQ-WOV satisfies \cref{def:arc} with $\varepsilon(2^{64}) \le 2^{\CorrAdvClassical}$ (ROM) and
+$\le 2^{\CorrAdvQrom}$ (QROM), achieving a \CorrWorkQ{}-bit QROM work factor in both configurations
+(\cref{tab:budget}). \status{PROVED ON PAPER, conditional on~\cite{Ligero,CMS19}; arithmetic in Lean}
+\end{corollary}
+
+\subsection{Malicious Preprocessing, Classical Privacy, and HNDL Privacy}\label{sec:sec-priv}\label{sec:sec-hndl}\label{sec:pqactive}
+In $\Foff$, the adversary chooses corrupted shares and either injects view-dependent errors
+$\delta_g$ or \emph{dooms} a session (learning vote-independent honest shares of deviated slots while
+forcing sacrifice abort with probability $\ge 1 - \varepsilon_{\mathrm{sac}}$ prior to input openings).
+
+\begin{theorem}[T-OLE-MAL]\label{thm:ole}
+Under RLWE (\cref{tab:params}) and the circuit-privacy and $\Sigma$-proof bounds of~\cite{dCKKLMS24},
+$\PiOLE$ realizes $\Foff$ with abort in the classical ROM against $\le a-1$ statically corrupt
+trustees for standalone and sequential sessions (via $\mathsf{PoK}_2$ rewinding; \cref{app:proofs}).
+\status{PROVED ON PAPER (CONDITIONAL)}
+\end{theorem}
+
+\begin{theorem}[Classical active privacy, T-PRIV-3]\label{thm:priv}
+In the classical ROM under RLWE, PRG, collision resistance, and BCS-Ligero multi-shot HVZK and
+extraction, $\PiDtD$ with $\PiOLE$ realizes $\Fpq$ with abort against malicious voters, publisher,
+and $\le a-1$ trustees across sequential polls under shared keys.
+\status{PROVED ON PAPER (CONDITIONAL); masking \& abort lemmas in Lean}
+\end{theorem}
+
+The simulator replaces honest Ligero proofs via multi-shot HVZK, extracts corrupted witnesses,
+invokes $\Foff$, replaces sacrifice and Beaver openings with uniform values---justified by Lean's
+fresh-mask bijection (\texttt{sacrifice\_\allowbreak{}openings\_\allowbreak{}uniform}, whereas
+\texttt{mask\_\allowbreak{}reuse\_\allowbreak{}leaks}) and abort-prefix independence
+(\texttt{abort\_\allowbreak{}prefix\_\allowbreak{}openings\_\allowbreak{}independent})---enforces
+Phase-1 shot-0 verification before setting $[b]_h = b - \sum_{c\ne h}[b]_c$, and replaces $b_h$ and
+honest ballots by uniform elements under RLWE.
+
+\begin{theorem}[Sequential HNDL privacy, T-HNDL-2]\label{thm:hndl}
+Under expected-polynomial-time quantum RLWE and PRG hardness, $\PiDtD$ with $\PiOLE$ is HNDL-private
+(\cref{def:hndl}): for cumulative query budgets of $q_1$ classical RO queries by $A_1$ (across all
+sequential polls) and $q_2$ post-election quantum QRO queries by $A_2$,
+\[
+\varepsilon \;\le\; \textstyle\sum_{i=1}^4 \varepsilon^{\mathrm{RLWE}}_i + \varepsilon^{\mathrm{PRG}}
++ \varepsilon_{\mathrm{ext}} + \varepsilon_{\mathrm{sac}} + \varepsilon_{\mathrm{prog}}
++ \varepsilon_{\mathrm{coll}} + \varepsilon_{\mathrm{abort}} + \varepsilon_{\mathrm{stat}}
++ \varepsilon_{\mathrm{leaf}}(q_2).
+\]
+At cumulative budgets $q_1 = q_2 = 2^{64}$ and empirical programmed-point bound
+$N_{\mathrm{prog,elec}} < 2^{31}$ per election, the failure events of \cref{tab:hndl} sum to
+$2^{\HndlElecClassical}$ for one election and $2^{\HndlLifeClassical}$ across $2^{20}$ elections in
+\emph{C-CLASSICAL} (dominated by $q_1$-linear OLE rewinding extraction), and to
+$2^{\HndlElecQrom}$ for one election and $2^{\HndlLifeQrom}$ across $2^{20}$ elections in
+\emph{C-QROM} (dominated by session-proportional honest Gaussian tail aborts,
+$2^{-130.4}$/session). \status{PROVED ON PAPER (CONDITIONAL); event sums in Lean}
+\end{theorem}
+
+As detailed in \cref{app:hndl}, all rewinding and RO programming ($\ge 256$-bit min-entropy per point;
+\cref{tab:progpoints}) occur classically against $A_1$, where $N_{\mathrm{prog,elec}} < 2^{31}$ is an
+empirical conservative upper bound measured via prototype squeeze counters ($L_w=256, a=9$) and
+supplied as a numerical premise to Lean's budget lemmas (whereas \cref{tab:budget} evaluates $2^{64}$
+queries \emph{per election}). Statistical hybrids hold over $(\mathsf{st},\mathcal{O})$ without
+adaptive QROM reprogramming (with unopened leaves bounded by $\varepsilon_{\mathrm{leaf}}(q_2) \le
+M q_2^2 / 2^{1088}$), while quantum RLWE and PRG reductions answer $A_2$'s $q_2$ coherent queries
+from the frozen programmed table overlaid on a $4q_2$-wise independent function~\cite{Zha12ibe,Zha12}.
+
+\paragraph{Active quantum adversaries (\textsf{PO-QROM-OLE}).}
+Against execution-time QPT adversaries, correctness holds in both configurations (\cref{cor:arc}) and
+privacy holds in the $\Foff$-hybrid model via QROM online extraction for BCS-Ligero~\cite{CMS19,DFMS21}.
+With real $\PiOLE$, extracting a corrupt sender's OLE multipliers on the fly remains \emph{open}:
+quantum no-cloning blocks rewinding, $\mathsf{PoK}_2$'s RLWE-ciphertext first message blocks
+hash-based extraction~\cite{DFMS21}, Fischlin measurement~\cite{MS26} extracts post-execution, and
+hash-committed Unruh/Ligero proofs over 222-bit RNS rings cost gigabytes per pair. \emph{C-QROM}
+($\ell=19$) supplies QROM proof soundness without online extraction.
+
+\subsection{Property-Separated Concrete Security Budget}\label{sec:sec-budget}
+\Cref{tab:budget} separates worst-case bounds ($a=9, n=1024, L_w=256$) by protected property:
+(i)~\emph{Correctness} is dominated by the $1051$-proof Ligero union ($2^{\CorrAdvQrom}$ QROM
+advantage at $2^{64}$ queries; \CorrWorkQ{}-bit QROM work factor in both configurations);
+(ii)~\emph{OLE proofs} affect only privacy extraction, achieving $2^{\PokAdvTen}$ classical advantage
+(\PokWorkTen{}-bit work) at $\ell=10$ and $2^{\PokAdvQNineteen}$ QROM advantage at $\ell=19$; and
+(iii)~\emph{Statistical privacy} contributes zero sampling error via exact rational Gaussians
+(\texttt{float64} samplers would lose $\approx 2^{-27}$ per 3-trustee session) and $2^{\StatLifetime}$
+total smoothing distance over $2^{20}$ elections at $\varepsilon = 2^{-170}$. Lattice-estimator
+attack costs ($\ge 205$ quantum bits; \cref{tab:params}) are reported separately from advantages.
+\input{tables/budget.tex}
+
+\section{Formal Verification and Implementation}\label{sec:formal-impl}
+\paragraph{Lean~4 formalization.}
+The Lean~4 development (v4.36.0, Mathlib, VCVio) contains \LeanAudited{} axiom-audited theorems
+exported in \texttt{PQWOVProb/Paper.lean} (\cref{app:lean}, \cref{tab:lean}), using only
+\texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound} with zero \texttt{sorry} or
+custom axioms. It verifies integer decision semantics up to 256 bits, $\F_p$-to-$\Z$ ballot lifting,
+local rounding (\cref{eq:rps-exact}), arithmetic $\DecCirc$ and gate folding, \cref{thm:arc},
+mask-bijection and abort-prefix lemmas, the QROM bounds (\cref{thm:sac,thm:fscheck}, modeling binding
+as functions of hashed state), and the exact budget arithmetic of \cref{tab:budget,tab:hndl}.
+Computational binding, extraction, Ligero soundness, privacy game hops, and Rust code remain outside
+Lean ($48$ Lean-exported test vectors differentially test the Rust gate generator).
+
+\paragraph{Multi-process Rust prototype.}
+The implementation covers full $R_{\mathsf{ballot}}$ proofs, the content-addressed sealed board with
+chunk-streamed audit, $\pi^K_j$, $\PiDtD$, and $\PiOLE$ with exact rational Gaussians. All uniform
+$\F_p$ draws use rejection sampling, and decoders reject non-canonical $\F_p$ and RNS encodings
+before verification or decryption. Optional compact wire encoding sends base-field openings in $8$
+bytes rather than $40$-byte $\F_{p^5}$ slots. Trustees and the auditor run as separate OS processes
+over a star-topology TCP loopback relay injecting $\mathrm{RTT}/2$ and optional bidirectional kernel
+pacing (\texttt{SO\_\allowbreak{}MAX\_\allowbreak{}PACING\_\allowbreak{}RATE}). In pipeline runs, one
+coordinator executes voter proving, admission, and board auditing before passing the verified board
+binding to trustees (deployments compute $\Sigma$ per trustee). Fixed 64-bit benchmark seeds must be
+replaced by 256-bit OS entropy in production.
+
+\section{Experimental Evaluation}\label{sec:eval}
+We evaluate five questions:
+\textbf{RQ1}~ballot, board-audit, and full-pipeline costs;
+\textbf{RQ2}~gains from five-fold $\F_p$ sacrifice versus $\F_{p^5}$ preprocessing and exact sampling;
+\textbf{RQ3}~scaling with committee size $a$, ballot count $n$, and weight width $L_w$;
+\textbf{RQ4}~sensitivity to latency, link bandwidth, and host environment; and
+\textbf{RQ5}~comparison against WOV and generic PA-MPC composition (B3b).
+
+\paragraph{Workloads and setup.}
+DAO proposals commonly span tens to $\sim 10^3$ active voters~\cite{BPrivacy} with 18-decimal ERC-20
+balances ($>60$ bits, stored in 256-bit words) and $3$--$9$ committee trustees; we test
+$n \in \{8,64,256,1024\}$, $L_w \in \{8,64,256\}$, and $a \in \{3,5,9\}$. Primary benchmarks run on
+an Intel Core i7-14650HX (16 physical cores, 24 threads) under Ubuntu~22.04 / WSL2 (24 logical CPUs,
+15.5\,GiB RAM), complemented by an independent reproduction of the identical matrix on a 4-core Intel
+Xeon @ 2.30\,GHz host (15\,GiB RAM). All runs use separate OS processes over loopback TCP (local
+emulation, not WAN), reporting $\text{median } [\min,\max]$ over $5$ runs ($3$ for paced and $a=9$
+compact runs). All \NumRunsAll{} multi-process runs decided correctly with \NumRunsAbort{} aborts.
+
+\input{tables/pipeline.tex}
+
+\paragraph{RQ1: Ballots and end-to-end pipeline.}
+On one core, a full $R_{\mathsf{ballot}}$ proof (depth-20 tree, $t=899$) proves in \BallotProve\,s,
+verifies in \BallotVerify\,s, and measures \BallotProof\,MiB plus a 64\,KiB ciphertext across all
+$L_w \in \{8,64,256\}$ (\cref{tab:ballots}). In complete sealed-board elections at $n=1024, L_w=64,
+a=3$, and 50\,ms RTT (\cref{tab:pipeline}), total wall time is \PipeTotal\,s (median 142.4\,s):
+synthesizing all $1024$ ballots locally on 4 threads takes \PipeGen\,s (in deployment each voter
+proves their own ballot independently rather than one host serializing all $1024$; one ballot takes
+\BallotProve\,s on one core of the i7-14650HX host and $0.26$\,s on the Xeon host, with client
+browser or mobile hardware not benchmarked), parallel admission takes \PipeAdmit\,s, streaming
+independent board audit takes \PipeAudit\,s (\PipeStore\,GB store; chunk streaming cuts coordinator
+peak RSS from \PipePeakOld\,GB to \PipePeakNew\,GB), DKG takes $0.11$\,s, and the board-bound trustee
+session takes \PipeSession\,s.
+
+\input{tables/variants.tex}
+\begin{figure}[t]\centering
+\includegraphics[width=\linewidth]{figures/fig_variants.pdf}
+\caption{Preprocessing variants ($n=1024, L_w=64$, 50\,ms RTT, \emph{C-CLASSICAL}): (a)~session time
+(white dotted lines mark offline $\PiOLE$; bars span min--max) and (b)~star-relay traffic. Callouts
+show v0.5 medians and improvement ratios over v0.4.}
+\label{fig:variants}
+\end{figure}
+
+\paragraph{RQ2: Benefit of five-fold $\F_p$ sacrifice.}
+\Cref{tab:variants,fig:variants} compare \texttt{v0.4} ($\F_{p^5}$, \texttt{float64} sampling),
+\texttt{v0.5-ext} ($\F_{p^5}$, exact sampling), and \texttt{v0.5} ($\F_p, \kappa=5$, exact sampling).
+Exact rational sampling raises $\F_{p^5}$ preprocessing from $4.7$ to $8.8$\,s at $a=3$ ($33.2$ to
+$56.0$\,s at $a=9$) to eliminate floating-point statistical error, but five-fold $\F_p$ sacrifice
+more than recovers it: reducing OLE work from $50$ to $6$ $\F_p$ products/gate/pair cuts session time
+to \KThreeTime\,s at $a=3$ ($\SpeedThree\times$ vs.\ \texttt{v0.4}, $2.7\times$ vs.\ \texttt{v0.5-ext})
+and \KNineTime\,s at $a=9$ ($\SpeedNine\times$ vs.\ \texttt{v0.4}, $4.0\times$ vs.\ \texttt{v0.5-ext}),
+cuts relay traffic by $\TrafficThree\times$--$\TrafficNine\times$ (\KNineNetVfour\,$\to$\,\KNineNet\,GB
+at $a=9$), and lowers trustee RSS from $219$ to $89$\,MB ($a=3$). \emph{C-QROM} ($\ell=19$) at $a=3$
+takes \QThreeTime\,s and \QThreeNet\,GB. Compact 8-byte $\F_p$ openings shrink the public transcript
+by $7.6\% / 13\% / 21\%$ at $a = 3/5/9$ (\WireThreeOld\,$\to$\,\WireThreeNew\,MB;
+\WireNineOld\,$\to$\,\WireNineNew\,MB) with similar session medians (\cref{tab:wire}).
+
+\paragraph{RQ3: Scaling with committee size, voters, and weight precision.}
+In the 36-point 0-RTT sweep (\cref{tab:grid,tab:util}), $\DecCirc$ grows mildly with $n$ ($350 \to
+510$ gates from $n=8$ to $1024$ at $a=3, L_w=64$) and linearly with $L_w$ ($85, 510, 2{,}366$ gates
+for $L_w \in \{8,64,256\}$ at $n=1024, a=3$). Because one $\PiOLE$ batch provides $16{,}384$ $\F_p$
+triples ($\le 2{,}730$ gates), $a=3$ requires just \emph{one} batch even at $n=1024, L_w=256$
+($86.6\%$ utilization), keeping 0-RTT single-run session times at $2.2$--$3.2$\,s in $11$ of $12$
+three-trustee configurations ($4.5$\,s in one single-run point at $n=1024, L_w=8$). Pairwise $\PiOLE$
+scales as $a(a-1)$ and multi-operand addition widens $\DecCirc$ to $7{,}551$ gates at $a=9, L_w=256$
+(3 batches), making large-committee runtime quadratic in $a$.
+
+\begin{figure}[t]\centering
+\includegraphics[width=\linewidth]{figures/fig_rtt.pdf}
+\caption{Network constraints for v0.5 ($n=1024, L_w=64$): (a)~unpaced session time vs.\ simulated
+RTT; (b)~50\,ms RTT session time under bidirectional kernel TCP pacing, split into 2-round offline
+$\PiOLE$ (solid) vs.\ online MPC and audit (hatched).}
+\label{fig:rtt}
+\end{figure}
+\input{tables/bw.tex}
+
+\paragraph{RQ4: Latency, bandwidth, and cross-environment reproduction.}
+Unpaced session time grows linearly with RTT (\cref{fig:rtt}(a)) across the $82$--$89$ sequential
+Beaver layers, while 2-round $\PiOLE$ is latency-insensitive. Under kernel TCP pacing (\cref{fig:rtt}(b), \cref{tab:bw}), $1$\,Gbit/s links add modest transfer
+time (\BwThreeGig\,s at $a=3$, \BwNineGig\,s at $a=9$), whereas at $100$\,Mbit/s offline $\PiOLE$
+transfers account for $77\%$--$85\%$ of session time ($12.8$\,s of \BwThreeHundred\,s at $a=3$;
+$90.8$\,s of \BwNineHundred\,s at $a=9$, with online rounds and proof transfers taking the rest).
+Cross-environment reproduction on the 4-core Xeon host reinforces this split: unpaced runs reflect
+host differences ($5.3$\,s vs.\ $4.7$\,s at $a=3$; $28.2$\,s vs.\ $16.6$\,s at $a=9$; $157.2$\,s vs.\
+$142.4$\,s pipeline; $0.26/0.16$\,s vs.\ $0.19/0.12$\,s ballot prove/verify), whereas $100$\,Mbit/s
+paced sessions converge within $1$--$2$\,s ($17.3$\,s vs.\ $16.6$\,s at $a=3$; $109.3$\,s vs.\
+$107.1$\,s at $a=9$), indicating that paced star-relay throughput rather than local CPU speed
+dominates this emulated regime.
+
+\paragraph{RQ5: Comparison with baselines.}
+At $n=1024, L_w=8$, classical WOV reports an $80.85$\,MB public transcript ($a=5$), whereas PQ-WOV's
+public session transcript measures \TranscriptThree\,MB ($a=3$), $16.9$\,MB ($a=5$), and
+\TranscriptNine\,MB ($a=9$); as security models and execution testbeds differ, we compare only
+transcript bytes. For generic PA-MPC baseline B3b, we measure only the standalone $R_{\mathsf{share}}$
+input-consistency Ligero proof (\BthreebProof\,MB per trustee before adding any PA-MPC proof;
+\cref{tab:b3b}) against \TrusteeProofMin--\TrusteeProofMax\,MB for PQ-WOV's complete two-shot proof
+with openings; we therefore claim no order-of-magnitude proof-size reduction over B3b, whose trade-off
+is architectural rather than asymptotic.
+
+\section{Limitations and Conclusion}\label{sec:limits}\label{sec:conclusion}
+\paragraph{Limitations.}
+Active quantum privacy under real $\PiOLE$ (\textsf{PO-QROM-OLE}) remains open, and $\mathsf{PoK}_2$
+rewinding restricts privacy to sequential composition. PQ-WOV guarantees security with abort rather
+than output delivery: online Ligero failures identify cheaters publicly, but pairwise $\mathsf{PoK}_2$
+and sacrifice aborts do not yield public blame. Our exact coset Gaussian sampler (via
+rational-center $\Z$-Gaussians) is not constant-time (trial counts depend on secret triple shares),
+requiring constant-time sampling in production. Finally, off-chain ballot availability is assumed
+during auditing, benchmarks use single-machine emulation, Rust code is tested rather than formally
+verified, and leaking all $a$ trustee key shares exposes past ballots (no forward secrecy).
+
+\paragraph{Conclusion.}
+PQ-WOV realizes publicly auditable weighted decrypt-to-decision voting up to 256-bit weights,
+leaking no tally information beyond $b=[W\ge\tau]$ and public participation metadata to either the
+public or up to $a-1$ trustees while protecting archived elections against HNDL quantum adversaries. Combining flooding-free local rounding, single-commitment
+board-to-wire binding, five-fold $\F_p$ sacrifice with machine-checked QROM bounds, and a Lean~4
+correctness core delivers \KThreeTime\,s 3-trustee sessions without a trusted dealer, leaving QROM
+online-extractable lattice OLE responses as a crisp open problem.
+
+\bibliographystyle{splncs04}
+\bibliography{references}
+
+\appendix
+\input{appendix/a_parameters.tex}
+\input{appendix/b_proofs.tex}
+\input{appendix/c_lean.tex}
+\input{appendix/d_experiments.tex}
+
+\end{document}

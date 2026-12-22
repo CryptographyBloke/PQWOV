@@ -1,0 +1,210 @@
+\section{Supporting Propositions and Security Proof Details}\label{app:proofs}
+Throughout \cref{app:monomial} and the $\PiOLE$ discussion below, $(n,q)$ denotes the OLE ring
+dimension and modulus $(N_{\mathrm{ole}} = 2^{14},\, q_{\mathrm{ole}})$ of \cref{sec:prelim}.
+
+\subsection{Exact Discrete Gaussians with Rational Center}\label{app:sampler}
+Canonne, Kamath, and Steinke~\cite{CKS20} sample $\mathcal{N}_\Z(0,\sigma^2)$ exactly for rational
+$\sigma^2$ using only exact rational Bernoulli trials. Because the circuit-private coset step in
+$\PiOLE$ samples $r = r_0 + p z$ on the integer coset $r_0 + p\Z$ for $r_0 = (b_v \cdot 2^{-1})
+\bmod p \in [0,p)$, reducing to $z \in \Z$ induces non-integer rational centers $\mu = -r_0 / p$. We
+extend~\cite{CKS20} directly to arbitrary rational centers:
+
+\begin{proposition}[Exact rational-center discrete Gaussian]\label{prop:sampler}
+Let $\sigma^2, \mu \in \mathbb{Q}$ with $\sigma > 0$, $m = \lfloor\mu\rceil$,
+$\delta = \mu - m \in [-\frac12,\frac12)$, and $t = \lfloor\sigma\rfloor + 1$. Draw $u \in \Z$ from
+the discrete Laplace proposal $\Pr[u] \propto e^{-|u|/t}$ and accept $x = m + u$ with probability
+$e^{-\gamma(u)}$, where
+\[
+\gamma(u) = \begin{cases}
+(u - \delta - \sigma^2/t)^2/(2\sigma^2) + (|\delta| - \delta)/t & \text{if } u \ge 0,\\
+(u - \delta + \sigma^2/t)^2/(2\sigma^2) + (|\delta| + \delta)/t & \text{if } u < 0.
+\end{cases}
+\]
+Then $\gamma(u) \ge 0$ for all $u \in \Z$, and conditioned on acceptance, $x$ is distributed
+\emph{exactly} as $\mathcal{N}_\Z(\mu,\sigma^2)$.
+\end{proposition}
+\begin{proof}
+For $u \ge 0$, expanding the square yields
+$-\gamma(u) - u/t = -(u-\delta)^2/(2\sigma^2) - \sigma^2/(2t^2) - |\delta|/t$. For $u < 0$,
+substituting $-|u|/t = u/t$ yields the identical expression. Thus the product of proposal and
+acceptance probabilities is proportional to $\exp(-(u-\delta)^2/(2\sigma^2)) =
+\exp(-(x-\mu)^2/(2\sigma^2))$, with a proportionality constant independent of $u$. Because
+$|\delta| \ge \pm\delta$, we have $\gamma(u) \ge 0$. Every parameter in $\gamma(u)$ is rational, so
+Algorithm~1 of~\cite{CKS20} realizes $\mathrm{Bernoulli}(e^{-\gamma(u)})$ with zero statistical
+error.\qed
+\end{proof}
+
+In our implementation, narrow variances round up to $\sigma^2 = a/2^{20}$ and wide variances to
+$\sigma^2 = t(t-1)$ (making $\sigma^2/t$ integral); rounding variances upward preserves every
+smoothing lower bound while verification norm bounds are recomputed for the realized widths. Given
+truly uniform bits, sampling statistical error is zero; driving the sampler from ChaCha20 incurs a
+single PRG hybrid step (against QPT distinguishers in \cref{thm:hndl}). As noted in
+\cref{sec:limits}, rejection-trial counts depend on $\delta$ (and hence on the coset center), so the
+sampler is not constant-time.
+
+\subsection{Monomial-Difference Extraction over Composite Moduli}\label{app:monomial}
+While~\cite{dCKKLMS24} remarks briefly on monomial challenges under an odd prime ciphertext modulus
+$q$ (citing Benhamouda et al.~\cite{BCKLN14}), our RNS modulus $q = p \cdot q_2 q_3 q_4$ is
+composite. We prove directly over $\Z[X]/(X^n+1)$ that multiplying by $2$ descends to \emph{any}
+modulus $q$:
+
+\begin{proposition}[Ternary inverse of $2/(X^i - X^j)$]\label{prop:monomial}
+Let $R = \Z[X]/(X^n+1)$ with $n = 2^s$. For every $0 < k < 2n$, there exists $S_k \in R$ with
+coefficients in $\{-1,0,1\}$ such that $(X^k - 1) S_k = 2$ in $R$. Consequently, for any
+$i \not\equiv j \pmod{2n}$, the element $S_{i,j} = X^{-j} S_{(i-j)\bmod 2n} \in R$ has coefficients
+in $\{-1,0,1\}$ and satisfies $(X^i - X^j) S_{i,j} = 2$.
+\end{proposition}
+\begin{proof}
+In $R$, $X$ has multiplicative order $2n$ with $X^n = -1$. Since the $2$-adic valuation of $k < 2n$
+is at most $s$, $\gcd(k, 2n)$ divides $n$, so $(X^k)^r = -1$ for some $r \ge 1$; let $r$ be minimal.
+Then $(X^k - 1)\sum_{m=0}^{r-1} X^{km} = X^{kr} - 1 = -2$, so $S_k = -\sum_{m=0}^{r-1} X^{km}$
+satisfies $(X^k - 1) S_k = 2$. If two exponents $km$ and $km'$ ($0 \le m < m' < r$) were congruent
+modulo $n$, then $X^{k(m'-m)} = \pm 1$ with $0 < m'-m < r$, contradicting either the minimality of
+$r$ (if $-1$) or the order $2r$ of $X^k$ (if $+1$). Hence all $r$ terms land on distinct monomial
+coordinates with coefficients $\pm 1$, and multiplication by $X^{-j}$ permutes coordinates up to
+sign.\qed
+\end{proof}
+
+We also verified \cref{prop:monomial} exhaustively by computer for $n = 2^{14}$ across all
+$0 < k < 2^{15}$. During $\Sigma$-protocol extraction, two accepting transcripts of $\mathsf{PoK}_1$
+at distinct challenges $X^i \ne X^j$ yield $(X^i - X^j) c = \mathrm{Enc}(\Delta w, \Delta g)$;
+multiplying by $S_{i,j}$ over $R_q$ certifies $C = 2c$ with extracted noise magnified by at most
+$\|S_{i,j}\|_1 \le n$. Evaluating homomorphically on $C = 2c$ with integer-coset multipliers
+$r \equiv b_v \cdot 2^{-1} \pmod p$ cancels this factor of $2$ inside $c'$. Likewise, $\mathsf{PoK}_2$
+uses monomial challenges, so its extractor certifies the affine response relation and noise bound on
+the doubled output $2c' = \bar r C + \mathrm{Enc}(\bar\beta, \bar e')$; the receiver therefore
+decrypts $2c'$ to $\F_p^n$ and multiplies by $2^{-1} \bmod p$, never inverting $2$ modulo $q$.
+
+\subsection{Adaptations in $\PiOLE$ and Proof Structure of \cref{thm:ole}}
+Four concrete adaptations connect~\cite{dCKKLMS24} to our multi-batch protocol:
+\begin{itemize}
+\item \emph{Batched $\mathsf{PoK}_1$:} One masking ciphertext covers $U$ batch ciphertexts using
+independent monomial challenges per ciphertext. Fixing all other challenges, a malformed ciphertext
+passes at most one monomial out of $2n$. Since each monomial acts as a signed permutation, the
+stacked observation matrix has squared spectral norm at most $\ell U$, preserving the posterior
+Gaussian precision $(1/\rho_1^2 + \ell U/\rho_2^2) I = I/\rho_0^2$ required by the leakage lemma
+of~\cite{dCKKLMS24}.
+\item \emph{Batch structure and extracted norm bounds:} Base-field v0.5 evaluates a single ciphertext
+per batch ($W=1$), whereas $\F_{p^5}$ mode combines five $\omega$-components with weights in $\{1,7\}$
+(norm factor $\le 35\sqrt{3}\,n B_{\mathrm{in}}$). All circuit-privacy widths are derived against the
+extracted noise bound $B_{\mathrm{in}} = 2n B_g$ rather than the honest noise bound.
+\item \emph{Fiat--Shamir compilation:} Commitments are recovered via SHA-512, with $\ell$ monomial
+exponents expanded via ChaCha20 from the first 256 digest bits (contributing $\varepsilon^{\mathrm{PRG}}$).
+Classical soundness error is $(q_H + 1)(2n)^{-\ell} + \varepsilon^{\mathrm{PRG}}$; in the QROM,
+measure-and-reprogram~\cite{DFMS19} incurs factor $2(q+1)(2q+3) \le 6q^2$ ($q \ge 6$), motivating
+$\ell = 19$ in \emph{C-QROM}.
+\end{itemize}
+
+\paragraph{Hybrid sequence for \cref{thm:ole}.}
+\emph{Hybrid H1:} Replace honest senders' $\PiOLE$ responses and $\mathsf{PoK}_2$ proofs with
+zero-knowledge simulations; circuit privacy bounds total variation distance per session (\cref{tab:budget}).
+\emph{Hybrid H2:} Replace honest receivers' broadcast ciphertexts with encryptions of zero under RLWE
+(after simulating $\mathsf{PoK}_1$). To emulate honest decryption of responses sent by corrupt
+parties, the simulator extracts the relaxed witness $(\bar r, \bar b)$ from each accepted
+$\mathsf{PoK}_2$ via witness-extended emulation (classical rewinding, hence sequential sessions).
+\emph{Hybrid H3:} Classify corrupt deviations. Deviations depending solely on the adversary's view
+define additive triple errors $\delta_g$ passed to $\Foff$. Deviations correlating with honest shares
+trigger $\Foff$'s \emph{Doom} command: $\Foff$ hands the deviated triple's honest share to the
+adversary, and the online five-fold sacrifice subsequently aborts (except with probability
+$\varepsilon_{\mathrm{sac}}$) before any vote-dependent Beaver opening occurs. Because batches are
+never shared across sessions and aborted triples are discarded, doomed shares reveal nothing about
+honest keys or votes.
+
+\subsection{Five-Fold Sacrifice and General Fiat--Shamir Checks}\label{app:fscheck}
+\paragraph{Five-fold sacrifice.}
+By \cref{eq:sac-check,eq:unique-chi}, a committed main-triple error $\delta \ne 0$ admits at most one
+passing vector $(\chi_1,\dots,\chi_\kappa) \in \F_p^\kappa$ regardless of how auxiliary errors
+$(\delta_1,\dots,\delta_\kappa)$ are chosen, yielding single-query classical error $p^{-\kappa}$,
+$Q$-query classical ROM error $(Q+1)p^{-\kappa}$, and QROM error \cref{thm:sac}. For privacy, fixing
+$(a, b, \chi_1,\dots,\chi_\kappa)$ makes $(x_r, y_r)_{r=1}^\kappa \mapsto (\chi_r a - x_r,\, b - y_r)_{r=1}^\kappa$
+an $\F_p^{2\kappa} \to \F_p^{2\kappa}$ bijection, so fresh auxiliary masks render sacrifice openings
+uniformly random and independent of $(a,b)$ and subsequent Beaver openings $(u-a, v-b)$.
+
+\paragraph{Scope of \cref{thm:fscheck}.}
+In VCVio's quantum query model, if every oracle address $z$ has a marked output subset
+$M(z) \subseteq Y$ of density $\le \delta < 1$, finding $z$ with $H(z) \in M(z)$ succeeds with
+probability at most $\delta(1 + 2\sqrt{qQ})^2$ (the strict inequality $|M(z)| \le k < |Y|$ supplies
+the required unmarked element at every address). Repeated sacrifice instantiates $Y = \F^\kappa, k=1$;
+degree-$d$ polynomial identity testing instantiates $Y = \F, k=d$. Taking an independent random
+linear combination of $m$ committed errors instantiates $Y = \F^m, k = |\F|^{m-1}$ (not formalized in
+Lean). The theorem requires $M(z)$ to be determined before $H(z)$ is queried and does not cover
+adaptively chosen post-challenge errors.
+
+\subsection{Full HNDL Reduction and Programmed-Point Accounting}\label{app:hndl}
+\paragraph{Simulation vs.\ game corollary.}
+\Cref{def:hndl} requires $(\mathsf{st}_{\mathrm{real}}, \mathcal{O}_{\mathrm{real}})$ and
+$(\mathsf{st}_{\mathrm{sim}}, \mathcal{O}_{\mathrm{sim}})$ to be indistinguishable to any QPT $A_2$
+when $S$ receives only $(L,b)$ per poll. In the two-election game where $A_1$ specifies honest vote
+vectors $(V_0, V_1)$ sharing $L$, either $b(V_0) = b(V_1)$ (so both map to the identical simulated
+distribution, giving distinguishing advantage $\le 2\varepsilon$ by the triangle inequality) or
+$b(V_0) \ne b(V_1)$ (where $b$ itself distinguishes the inputs and the game outputs a dummy uniform
+bit). The simulation-based formulation avoids any artificial game patch.
+
+\paragraph{Programmed-point min-entropy and empirical count.}
+Simulator $S$ programs the random oracle \emph{only} when simulating honest BCS-Ligero and $\PiOLE$
+proofs; sacrifice challenges, $\sid$, $\seal$, and nullifiers are evaluated honestly without
+programming. Every programmed input contains at least $256$ bits of fresh min-entropy unpredictable
+to $A_1$ (\cref{tab:progpoints}). For $\PiOLE$, because ChaCha20 expands $\ell$ monomial exponents
+from the first 256 bits of the SHA-512 digest, $S$ samples a uniform 512-bit digest, runs ChaCha20
+forward to obtain the challenges, and simulates the $\Sigma$-protocol transcript for those challenges
+before programming the digest---never inverting ChaCha20. Rather than an analytical code bound, we bound per-election programmed points $N_{\mathrm{prog,elec}}$
+conservatively via prototype squeeze counters ($L_w=256, a=9$): $196{,}865$ squeezes per ballot proof
+and $\le 7{,}216{,}550$ squeezes per trustee process per session (including non-programmed verification
+and sacrifice squeezes), plus one hash per OLE proof. Across $n=1024$ ballots and $\le 16$ sessions per
+election, $N_{\mathrm{prog,elec}} \le 1024\cdot 196{,}865 + 16(9\cdot 7{,}216{,}550 + 81) < 2^{31}$,
+entering Lean's summation lemmas as an explicit numerical premise ($N_{\mathrm{prog}} \le 2^{31}$ for
+$1$ election, $\le 2^{51}$ over $2^{20}$ elections). In \cref{tab:hndl}, $q_1 = q_2 = 2^{64}$ are
+\emph{cumulative} query budgets across all covered elections (so $q_1$-dominated terms such as
+$(q_1 + N_{\mathrm{PoK}})(2n)^{-\ell}$ remain $2^{-86.0}$ from $1$ to $2^{20}$ elections, whereas
+election-proportional terms such as $N_{\mathrm{S}}\cdot 2^{-130.4}$ scale by $2^{20}$).
+
+\begin{table}[ht]\centering\scriptsize
+\caption{Programmed random-oracle inputs during classical simulation of honest proofs.}\label{tab:progpoints}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{5.5cm}l@{}}\toprule
+Programmed RO query & Fresh entropy source & Min-entropy\\\midrule
+Ligero state after Merkle root & every leaf hashes a fresh 256-bit random salt & $\ge 256$ bits\\
+Ligero challenge stream squeeze & 512-bit transcript chain derived from that root & $\ge 256$ bits\\
+$\mathsf{PoK}_1$ Fiat--Shamir hash & first-message $\mathrm{Enc}(z; f)$ with uniform $z \in \Z_p^n$ ($n=2^{14}$) & $\ge n\log_2 p \approx 2^{20}$ bits\\
+$\mathsf{PoK}_2$ Fiat--Shamir hash & first-message masks uniform in $\Z_p^n$ per batch & $\ge 2^{20}$ bits\\\bottomrule
+\end{tabular}
+\end{table}
+
+\input{tables/hndl.tex}
+
+\paragraph{Structure of the HNDL hybrids.}
+Simulator $S$ executes against the classical PPT adversary $A_1$ across sequential polls, performing
+straight-line Ligero extraction (from $A_1$'s classical RO log) and expected-polynomial-time
+witness-extended emulation on corrupted $\PiOLE$ proofs. All programmed oracle entries are finalized
+before $A_1$ halts and hands $\mathsf{st}$ to $A_2$. Consecutive hybrids differ only on the explicit
+classical/search failure events in \cref{tab:hndl} or via three quantum-sound transition types:
+\begin{enumerate}
+\item[(a)] \emph{Unconditional statistical steps:} Bounding total variation distance between the joint
+distributions of $(\mathsf{st}, \mathcal{O})$ across adjacent hybrids holds against computationally
+unbounded (and hence QPT) distinguishers $A_2$ without QROM adaptive reprogramming. Programming a
+fresh high-entropy point preserves the exact joint distribution unless $A_1$ queried it beforehand or
+two programmed points collided ($\varepsilon_{\mathrm{prog}}$); circuit-privacy and $\Sigma$-protocol
+simulations contribute $\varepsilon_{\mathrm{stat}}$.
+\item[(b)] \emph{Quantum RLWE reductions:} To reduce a multi-sample RLWE step across shared-key polls,
+a quantum reduction receives an RLWE challenge, runs the classical simulation with $A_1$ to produce
+$(\mathsf{st}, T)$ where $T$ is the finite table of programmed oracle points, and invokes $A_2(\mathsf{st})$
+once. It answers each quantum oracle query of $A_2$ coherently via $x \mapsto T(x)$ (if $x \in \mathrm{dom}(T)$)
+or $f(x)$ otherwise, where $f$ is drawn from a $4q_2$-wise independent hash family. Coherent table
+lookup plus uncomputing ancillae evaluates $f$ twice per query of $A_2$; by Zhandry~\cite[Fact~2]{Zha12}
+(from~\cite{Zha12ibe}), up to $2q_2$ quantum queries to a $4q_2$-wise independent function are
+identically distributed to a true random oracle.
+\item[(c)] \emph{Quantum PRG reductions:} Identical reductions replace ChaCha20 streams (honest
+sampling randomness and OLE challenge expansion) with true uniform bits at cost $\varepsilon^{\mathrm{PRG}}$.
+\end{enumerate}
+
+The classical execution failure events in \cref{tab:hndl} account for accepted unextractable Ligero
+proofs ($(q_1 + N_{\mathrm{L}})\varepsilon_{\mathrm{rbr}}$), accepted unextractable OLE proofs
+($(q_1 + N_{\mathrm{PoK}})((2n)^{-\ell} + \varepsilon^{\mathrm{PRG}})$), deviated triples surviving
+five-fold sacrifice ($\varepsilon_{\mathrm{sac}}$), hash collisions ($\varepsilon_{\mathrm{coll}}$),
+and honest Gaussian tail aborts ($\varepsilon_{\mathrm{abort}} \le N_{\mathrm{S}}\cdot 2^{-130.4}$,
+removed prior to the RLWE steps because an RLWE reduction does not hold the challenge secret noise
+needed to test the exact verification threshold). Because $S$ runs in expected polynomial time, RLWE
+and PRG hardness are assumed against expected-polynomial-time quantum reductions (or against strict
+QPT via Markov truncation at cost $\delta$ for $1/\delta$ runtime slack). Finally, each unopened
+salted Ligero leaf retains at least $64\cdot 13 + 256 = 1088$ bits of min-entropy across both shots,
+bounding $A_2$'s quantum multi-target search over cumulative leaves $M$ ($\le 2^{25}$/election) by
+$\varepsilon_{\mathrm{leaf}}(q_2) \le M q_2^2 / 2^{1088}$.

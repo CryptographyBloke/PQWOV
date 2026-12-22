@@ -1,0 +1,4 @@
+{"what": "ballot_proof", "lw": 64, "fs_squeezes_prove": 194745, "ok": true}
+{"what": "ballot_proof", "lw": 256, "fs_squeezes_prove": 196865, "ok": true}
+{"what": "session", "a": 3, "lw": 256, "gates": 2366, "ok": true, "fs_squeezes": {"auditor": 785313, "trustees": [1090156, 1090158, 1090157]}}
+{"what": "session", "a": 9, "lw": 256, "gates": 7551, "ok": true, "fs_squeezes": {"auditor": 6347178, "trustees": [7216549, 7216547, 7216550, 7216547, 7216547, 7216546, 7216550, 7216546, 7216548]}}

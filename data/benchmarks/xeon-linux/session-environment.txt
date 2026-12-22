@@ -1,0 +1,11 @@
+date: 2026-12-16T03:26:00Z
+git: ae18e9c37d2edfaf9a590534176ae261a955e2282f0c7e16e53c618cf6b52920
+rustc 1.97.0 (2d8144b78 2026-07-07)
+cargo 1.97.0 (c980f4866 2026-06-30)
+CPU(s):                                  4
+Model name:                              Intel(R) Xeon(R) Processor @ 2.30GHz
+               total        used        free      shared  buff/cache   available
+Mem:              15           0           7           0           8          15
+v0.5: exact samplers (dgauss), eps=2^-170, F_p triples kappa=5, t=899, SHA-512, F_{p^5} challenges
+concurrent load: none (evaluation run alone)
+done: 2026-12-16T04:14:00Z

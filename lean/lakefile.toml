@@ -1,0 +1,25 @@
+name = "PQWOV"
+version = "0.2.0"
+defaultTargets = ["PQWOV", "PQWOVProb"]
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "v4.36.0"
+
+# T002: VCVio (same Lean v4.36.0 / Mathlib fc4f59e5 pin) for the probability lemmas in PQWOVProb.
+# The core library PQWOV does not import it: `lake build PQWOV` needs only Mathlib.
+[[require]]
+name = "VCVio"
+git = "https://github.com/Verified-zkEVM/VCV-io"
+rev = "27feb655b193341c6405d05ec4b0028284b44779"
+
+[[lean_lib]]
+name = "PQWOV"
+
+[[lean_lib]]
+name = "PQWOVProb"

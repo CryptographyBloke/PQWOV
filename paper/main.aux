@@ -1,0 +1,318 @@
+\relax 
+\providecommand\hyper@newdestlabel[2]{}
+\providecommand\HyperFirstAtBeginDocument{\AtBeginDocument}
+\HyperFirstAtBeginDocument{\ifx\hyper@anchor\@undefined
+\global\let\oldcontentsline\contentsline
+\gdef\contentsline#1#2#3#4{\oldcontentsline{#1}{#2}{#3}}
+\global\let\oldnewlabel\newlabel
+\gdef\newlabel#1#2{\newlabelxx{#1}#2}
+\gdef\newlabelxx#1#2#3#4#5#6{\oldnewlabel{#1}{{#2}{#3}}}
+\AtEndDocument{\ifx\hyper@anchor\@undefined
+\let\contentsline\oldcontentsline
+\let\newlabel\oldnewlabel
+\fi}
+\fi}
+\global\let\hyper@last\relax 
+\gdef\HyperFirstAtBeginDocument#1{#1}
+\providecommand\HyField@AuxAddToFields[1]{}
+\providecommand\HyField@AuxAddToCoFields[2]{}
+\citation{BPrivacy}
+\citation{BPrivacy}
+\citation{WOV}
+\providecommand \oddpage@label [2]{}
+\@writefile{toc}{\contentsline {title}{PQ-WOV: Publicly Auditable Winner-Only\unskip \ \ignorespaces Voting with Post-Quantum Historical Privacy}{1}{chapter.1}\protected@file@percent }
+\@writefile{toc}{\authcount {1}}
+\@writefile{toc}{\contentsline {author}{Anonymous Submission}{1}{chapter.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {1}Introduction}{1}{section.1.1}\protected@file@percent }
+\newlabel{sec:intro}{{1}{1}{Introduction}{section.1.1}{}}
+\newlabel{sec:intro@cref}{{[section][1][]1}{[1][1][]1}}
+\citation{WOV}
+\citation{CGY22}
+\citation{PQKryvos}
+\citation{Ordinos,Wabartha25}
+\citation{BNS25}
+\citation{BZ26}
+\citation{dCKKLMS24}
+\@writefile{toc}{\contentsline {paragraph}{Prior work and technical challenges.}{2}{section*.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Contributions.}{2}{section*.3}\protected@file@percent }
+\citation{dCKKLMS24}
+\citation{BKS19}
+\citation{Ligero,CMS19,DFMS19}
+\citation{CKS20}
+\citation{BZ26,VOLEitH}
+\citation{WOV}
+\citation{CGY22}
+\citation{WOV}
+\citation{PQKryvos}
+\citation{Ordinos,Wabartha25}
+\citation{BNS25}
+\citation{PQKryvos}
+\citation{Ordinos,Wabartha25}
+\citation{BNS25}
+\citation{BKS19,ZZLP25,Ajax,DKOP26}
+\citation{BZ26,VOLEitH}
+\@writefile{toc}{\contentsline {paragraph}{Attribution and scope.}{3}{section*.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {2}Related Work and Comparative Positioning}{3}{section.1.2}\protected@file@percent }
+\newlabel{sec:related}{{2}{3}{Related Work and Comparative Positioning}{section.1.2}{}}
+\newlabel{sec:related@cref}{{[section][2][]2}{[1][3][]3}}
+\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces Closest verifiable tally-hiding systems under their stated models. ``All-malicious correctness'': accepted results remain valid when all trustees (talliers) are corrupt. ``Trustee tally hiding'': below-threshold coalitions learn nothing beyond the specification output.}}{4}{table.1.1}\protected@file@percent }
+\newlabel{tab:related}{{1}{4}{Closest verifiable tally-hiding systems under their stated models. ``All-malicious correctness'': accepted results remain valid when all trustees (talliers) are corrupt. ``Trustee tally hiding'': below-threshold coalitions learn nothing beyond the specification output}{table.1.1}{}}
+\newlabel{tab:related@cref}{{[table][1][]1}{[1][3][]4}}
+\@writefile{toc}{\contentsline {section}{\numberline {3}Design Overview}{4}{section.1.3}\protected@file@percent }
+\newlabel{sec:overview}{{3}{4}{Design Overview}{section.1.3}{}}
+\newlabel{sec:overview@cref}{{[section][3][]3}{[1][4][]4}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.1}Decrypt-to-Decision via Local Rounding}{4}{subsection.1.3.1}\protected@file@percent }
+\newlabel{sec:ov-dtd}{{3.1}{4}{Decrypt-to-Decision via Local Rounding}{subsection.1.3.1}{}}
+\newlabel{sec:ov-dtd@cref}{{[subsection][1][3]3.1}{[1][4][]4}}
+\newlabel{eq:msb-shift}{{1}{4}{Decrypt-to-Decision via Local Rounding}{equation.1.3.1}{}}
+\newlabel{eq:msb-shift@cref}{{[equation][1][]1}{[1][4][]4}}
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces PQ-WOV decrypt-to-decision workflow. Each trustee $T_j$ binds its RLWE key share $s_j$, privately rounded shares $h_{j,k}$, and $\Pi _{\mathsf  {MalOLE}}$ $\mathbb  {F}_p$ triple shares inside one BCS-Ligero commitment $\mathsf  {root}_j$, while $\mathsf  {sid}$ locks computation to the audited sealed-board sum $\Sigma $.}}{5}{figure.1.1}\protected@file@percent }
+\newlabel{fig:workflow}{{1}{5}{PQ-WOV decrypt-to-decision workflow. Each trustee $T_j$ binds its RLWE key share $s_j$, privately rounded shares $h_{j,k}$, and $\PiOLE $ $\F _p$ triple shares inside one BCS-Ligero commitment $\mathsf {root}_j$, while $\sid $ locks computation to the audited sealed-board sum $\Sigma $}{figure.1.1}{}}
+\newlabel{fig:workflow@cref}{{[figure][1][]1}{[1][4][]5}}
+\newlabel{eq:local-round}{{2}{5}{Decrypt-to-Decision via Local Rounding}{equation.1.3.2}{}}
+\newlabel{eq:local-round@cref}{{[equation][2][]2}{[1][5][]5}}
+\newlabel{eq:rps-exact}{{3}{5}{Decrypt-to-Decision via Local Rounding}{equation.1.3.3}{}}
+\newlabel{eq:rps-exact@cref}{{[equation][3][]3}{[1][5][]5}}
+\citation{Zha12ibe,Zha12}
+\citation{DFMS21}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.2}End-to-End Binding to the Sealed Ballot Board}{6}{subsection.1.3.2}\protected@file@percent }
+\newlabel{sec:ov-bind}{{3.2}{6}{End-to-End Binding to the Sealed Ballot Board}{subsection.1.3.2}{}}
+\newlabel{sec:ov-bind@cref}{{[subsection][2][3]3.2}{[1][6][]6}}
+\newlabel{eq:sid}{{4}{6}{End-to-End Binding to the Sealed Ballot Board}{equation.1.3.4}{}}
+\newlabel{eq:sid@cref}{{[equation][4][]4}{[1][6][]6}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.3}Repeated Base-Field Sacrifice and QROM Grinding Bound}{6}{subsection.1.3.3}\protected@file@percent }
+\newlabel{sec:ov-sac}{{3.3}{6}{Repeated Base-Field Sacrifice and QROM Grinding Bound}{subsection.1.3.3}{}}
+\newlabel{sec:ov-sac@cref}{{[subsection][3][3]3.3}{[1][6][]6}}
+\newlabel{eq:sac-check}{{5}{6}{Repeated Base-Field Sacrifice and QROM Grinding Bound}{equation.1.3.5}{}}
+\newlabel{eq:sac-check@cref}{{[equation][5][]5}{[1][6][]6}}
+\newlabel{eq:unique-chi}{{6}{6}{Repeated Base-Field Sacrifice and QROM Grinding Bound}{equation.1.3.6}{}}
+\newlabel{eq:unique-chi@cref}{{[equation][6][]6}{[1][6][]6}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.4}Two-Stage Historical Privacy vs.\ Active Quantum Extraction}{7}{subsection.1.3.4}\protected@file@percent }
+\newlabel{sec:ov-hndl}{{3.4}{7}{Two-Stage Historical Privacy vs.\ Active Quantum Extraction}{subsection.1.3.4}{}}
+\newlabel{sec:ov-hndl@cref}{{[subsection][4][3]3.4}{[1][6][]7}}
+\@writefile{toc}{\contentsline {section}{\numberline {4}System Model and Security Definitions}{7}{section.1.4}\protected@file@percent }
+\newlabel{sec:model}{{4}{7}{System Model and Security Definitions}{section.1.4}{}}
+\newlabel{sec:model@cref}{{[section][4][]4}{[1][7][]7}}
+\@writefile{toc}{\contentsline {paragraph}{Parties, channels, and poll context.}{7}{section*.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Corruption, tiers, and configurations.}{7}{section*.6}\protected@file@percent }
+\newlabel{def:func}{{1}{7}{Corruption, tiers, and configurations}{definition.1.1}{}}
+\newlabel{def:func@cref}{{[definition][1][1]1}{[1][7][]7}}
+\citation{CKS20}
+\citation{Ligero}
+\citation{CMS19}
+\citation{DFMS19}
+\newlabel{def:arc}{{2}{8}{Corruption, tiers, and configurations}{definition.1.2}{}}
+\newlabel{def:arc@cref}{{[definition][2][1]2}{[1][7][]8}}
+\newlabel{def:hndl}{{3}{8}{Corruption, tiers, and configurations}{definition.1.3}{}}
+\newlabel{def:hndl@cref}{{[definition][3][1]3}{[1][8][]8}}
+\@writefile{toc}{\contentsline {section}{\numberline {5}Cryptographic Preliminaries}{8}{section.1.5}\protected@file@percent }
+\newlabel{sec:prelim}{{5}{8}{Cryptographic Preliminaries}{section.1.5}{}}
+\newlabel{sec:prelim@cref}{{[section][5][]5}{[1][8][]8}}
+\@writefile{toc}{\contentsline {paragraph}{Rings, RLWE, and exact Gaussians.}{8}{section*.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{BCS-Ligero, QROM $\Sigma $-proofs, and Beaver triples.}{8}{section*.8}\protected@file@percent }
+\citation{Poseidon2}
+\@writefile{toc}{\contentsline {section}{\numberline {6}The PQ-WOV Protocol}{9}{section.1.6}\protected@file@percent }
+\newlabel{sec:construction}{{6}{9}{The PQ-WOV Protocol}{section.1.6}{}}
+\newlabel{sec:construction@cref}{{[section][6][]6}{[1][8][]9}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.1}Setup, Proof-Carrying Ballots, and Sealed Board}{9}{subsection.1.6.1}\protected@file@percent }
+\newlabel{sec:proto-ballots}{{6.1}{9}{Setup, Proof-Carrying Ballots, and Sealed Board}{subsection.1.6.1}{}}
+\newlabel{sec:proto-ballots@cref}{{[subsection][1][6]6.1}{[1][9][]9}}
+\@writefile{toc}{\contentsline {paragraph}{DKG and snapshot tree.}{9}{section*.9}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Ballot relation $R_{\mathsf  {ballot}}$ and sealed board.}{9}{section*.10}\protected@file@percent }
+\newlabel{eq:ballot-enc}{{7}{9}{Ballot relation $R_{\mathsf {ballot}}$ and sealed board}{equation.1.6.7}{}}
+\newlabel{eq:ballot-enc@cref}{{[equation][7][]7}{[1][9][]9}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.2}Decrypt-to-Decision ($\Pi _{\mathsf  {PA\text  {-}DtD}}$) and Malicious OLE ($\Pi _{\mathsf  {MalOLE}}$)}{9}{subsection.1.6.2}\protected@file@percent }
+\newlabel{sec:proto-dtd}{{6.2}{9}{Decrypt-to-Decision ($\PiDtD $) and Malicious OLE ($\PiOLE $)}{subsection.1.6.2}{}}
+\newlabel{sec:proto-dtd@cref}{{[subsection][2][6]6.2}{[1][9][]9}}
+\newlabel{sec:prep}{{6.2}{9}{Decrypt-to-Decision ($\PiDtD $) and Malicious OLE ($\PiOLE $)}{subsection.1.6.2}{}}
+\newlabel{sec:prep@cref}{{[subsection][2][6]6.2}{[1][9][]9}}
+\@writefile{toc}{\contentsline {paragraph}{Board binding, local rounding, and single commitment.}{9}{section*.11}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Two-phase $\mathbb  {F}_p$ MPC execution.}{9}{section*.12}\protected@file@percent }
+\citation{Ligero,CMS19}
+\@writefile{toc}{\contentsline {paragraph}{Pairwise $\Pi _{\mathsf  {MalOLE}}$.}{10}{section*.13}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.3}Public Verification and On-Chain Anchor Modes}{10}{subsection.1.6.3}\protected@file@percent }
+\newlabel{sec:pubver}{{6.3}{10}{Public Verification and On-Chain Anchor Modes}{subsection.1.6.3}{}}
+\newlabel{sec:pubver@cref}{{[subsection][3][6]6.3}{[1][10][]10}}
+\@writefile{toc}{\contentsline {section}{\numberline {7}Security Analysis and Concrete Budget}{10}{section.1.7}\protected@file@percent }
+\newlabel{sec:security}{{7}{10}{Security Analysis and Concrete Budget}{section.1.7}{}}
+\newlabel{sec:security@cref}{{[section][7][]7}{[1][10][]10}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.1}Accepted-Result Correctness and QROM Grinding}{10}{subsection.1.7.1}\protected@file@percent }
+\newlabel{sec:sec-corr}{{7.1}{10}{Accepted-Result Correctness and QROM Grinding}{subsection.1.7.1}{}}
+\newlabel{sec:sec-corr@cref}{{[subsection][1][7]7.1}{[1][10][]10}}
+\newlabel{thm:arc}{{1}{10}{Accepted-Result Correctness and QROM Grinding}{theorem.1.7.1}{}}
+\newlabel{thm:arc@cref}{{[theorem][1][1]1}{[1][10][]10}}
+\citation{Ligero,CMS19}
+\citation{dCKKLMS24}
+\newlabel{thm:sac}{{2}{11}{Accepted-Result Correctness and QROM Grinding}{theorem.1.7.2}{}}
+\newlabel{thm:sac@cref}{{[theorem][2][1]2}{[1][11][]11}}
+\newlabel{thm:fscheck}{{3}{11}{Accepted-Result Correctness and QROM Grinding}{theorem.1.7.3}{}}
+\newlabel{thm:fscheck@cref}{{[theorem][3][1]3}{[1][11][]11}}
+\newlabel{cor:arc}{{1}{11}{Accepted-Result Correctness and QROM Grinding}{corollary.1.1}{}}
+\newlabel{cor:arc@cref}{{[corollary][1][1]1}{[1][11][]11}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.2}Malicious Preprocessing, Classical Privacy, and HNDL Privacy}{11}{subsection.1.7.2}\protected@file@percent }
+\newlabel{sec:sec-priv}{{7.2}{11}{Malicious Preprocessing, Classical Privacy, and HNDL Privacy}{subsection.1.7.2}{}}
+\newlabel{sec:sec-priv@cref}{{[subsection][2][7]7.2}{[1][11][]11}}
+\newlabel{sec:sec-hndl}{{7.2}{11}{Malicious Preprocessing, Classical Privacy, and HNDL Privacy}{subsection.1.7.2}{}}
+\newlabel{sec:sec-hndl@cref}{{[subsection][2][7]7.2}{[1][11][]11}}
+\newlabel{sec:pqactive}{{7.2}{11}{Malicious Preprocessing, Classical Privacy, and HNDL Privacy}{subsection.1.7.2}{}}
+\newlabel{sec:pqactive@cref}{{[subsection][2][7]7.2}{[1][11][]11}}
+\newlabel{thm:ole}{{4}{11}{Malicious Preprocessing, Classical Privacy, and HNDL Privacy}{theorem.1.7.4}{}}
+\newlabel{thm:ole@cref}{{[theorem][4][1]4}{[1][11][]11}}
+\newlabel{thm:priv}{{5}{11}{Malicious Preprocessing, Classical Privacy, and HNDL Privacy}{theorem.1.7.5}{}}
+\newlabel{thm:priv@cref}{{[theorem][5][1]5}{[1][11][]11}}
+\citation{Zha12ibe,Zha12}
+\citation{CMS19,DFMS21}
+\citation{DFMS21}
+\citation{MS26}
+\newlabel{thm:hndl}{{6}{12}{Malicious Preprocessing, Classical Privacy, and HNDL Privacy}{theorem.1.7.6}{}}
+\newlabel{thm:hndl@cref}{{[theorem][6][1]6}{[1][12][]12}}
+\@writefile{toc}{\contentsline {paragraph}{Active quantum adversaries (\textsf  {PO-QROM-OLE}).}{12}{section*.14}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.3}Property-Separated Concrete Security Budget}{12}{subsection.1.7.3}\protected@file@percent }
+\newlabel{sec:sec-budget}{{7.3}{12}{Property-Separated Concrete Security Budget}{subsection.1.7.3}{}}
+\newlabel{sec:sec-budget@cref}{{[subsection][3][7]7.3}{[1][12][]12}}
+\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces Concrete budget, worst case $a=9$, $n=1024$, $L_w=256$ ($\qopname  \relax o{log}_2$), grouped by the property each term protects. Advantages at $2^{64}$ oracle queries per election (QROM rows: total and point bound $2^{64}$); work factor $W=\qopname  \relax m{min}_{t\le 128}\bigl  (t-\qopname  \relax o{log}_2\qopname  \relax m{min}(1,\mathrm  {Adv}(2^t))\bigr  )$, so $W\ge 128$ means $\mathrm  {Adv}(2^t)\le 2^{t-128}$ for every $t\le 128$. Soundness rows use the per-proof union $k(q+1)\varepsilon $. Statistical terms are independent of the adversary.}}{13}{table.1.2}\protected@file@percent }
+\newlabel{tab:budget}{{2}{13}{Concrete budget, worst case $a=9$, $n=1024$, $L_w=256$ ($\log _2$), grouped by the property each term protects. Advantages at $2^{64}$ oracle queries per election (QROM rows: total and point bound $2^{64}$); work factor $W=\min _{t\le 128}\bigl (t-\log _2\min (1,\mathrm {Adv}(2^t))\bigr )$, so $W\ge 128$ means $\mathrm {Adv}(2^t)\le 2^{t-128}$ for every $t\le 128$. Soundness rows use the per-proof union $k(q+1)\varepsilon $. Statistical terms are independent of the adversary}{table.1.2}{}}
+\newlabel{tab:budget@cref}{{[table][2][]2}{[1][12][]13}}
+\@writefile{toc}{\contentsline {section}{\numberline {8}Formal Verification and Implementation}{13}{section.1.8}\protected@file@percent }
+\newlabel{sec:formal-impl}{{8}{13}{Formal Verification and Implementation}{section.1.8}{}}
+\newlabel{sec:formal-impl@cref}{{[section][8][]8}{[1][13][]13}}
+\@writefile{toc}{\contentsline {paragraph}{Lean\nobreakspace  {}4 formalization.}{13}{section*.15}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Multi-process Rust prototype.}{13}{section*.16}\protected@file@percent }
+\citation{BPrivacy}
+\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces End-to-end pipeline (v0.5 with compact openings, $L_w=64$): registration, proof-carrying ballots under the joint key (4 threads), admission with parallel verification, seal, independent board audit (4 threads, streaming), DKG and the trustee session bound to the sealed board. Times in seconds; storage is the content-addressed ballot store; peak is the coordinator's resident set (it plays voters, publisher and board auditor).}}{14}{table.1.3}\protected@file@percent }
+\newlabel{tab:pipeline}{{3}{14}{End-to-end pipeline (v0.5 with compact openings, $L_w=64$): registration, proof-carrying ballots under the joint key (4 threads), admission with parallel verification, seal, independent board audit (4 threads, streaming), DKG and the trustee session bound to the sealed board. Times in seconds; storage is the content-addressed ballot store; peak is the coordinator's resident set (it plays voters, publisher and board auditor)}{table.1.3}{}}
+\newlabel{tab:pipeline@cref}{{[table][3][]3}{[1][14][]14}}
+\@writefile{toc}{\contentsline {section}{\numberline {9}Experimental Evaluation}{14}{section.1.9}\protected@file@percent }
+\newlabel{sec:eval}{{9}{14}{Experimental Evaluation}{section.1.9}{}}
+\newlabel{sec:eval@cref}{{[section][9][]9}{[1][14][]14}}
+\@writefile{toc}{\contentsline {paragraph}{Workloads and setup.}{14}{section*.17}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{RQ1: Ballots and end-to-end pipeline.}{14}{section*.18}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces Trustee session for $n=1024$, $L_w=64$ at 50\,ms RTT (C-CLASSICAL): median [min, max] over the runs listed. The session runs from the start of preprocessing to the auditor's verdict (DKG and ballot encryption excluded). Network counts every byte on the relay's links (sent to the relay plus forwarded by it); peak memory is the largest trustee's resident set.}}{15}{table.1.4}\protected@file@percent }
+\newlabel{tab:variants}{{4}{15}{Trustee session for $n=1024$, $L_w=64$ at 50\,ms RTT (C-CLASSICAL): median [min, max] over the runs listed. The session runs from the start of preprocessing to the auditor's verdict (DKG and ballot encryption excluded). Network counts every byte on the relay's links (sent to the relay plus forwarded by it); peak memory is the largest trustee's resident set}{table.1.4}{}}
+\newlabel{tab:variants@cref}{{[table][4][]4}{[1][14][]15}}
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Preprocessing variants ($n=1024, L_w=64$, 50\,ms RTT, \emph  {C-CLASSICAL}): (a)\nobreakspace  {}session time (white dotted lines mark offline $\Pi _{\mathsf  {MalOLE}}$; bars span min--max) and (b)\nobreakspace  {}star-relay traffic. Callouts show v0.5 medians and improvement ratios over v0.4.}}{15}{figure.1.2}\protected@file@percent }
+\newlabel{fig:variants}{{2}{15}{Preprocessing variants ($n=1024, L_w=64$, 50\,ms RTT, \emph {C-CLASSICAL}): (a)~session time (white dotted lines mark offline $\PiOLE $; bars span min--max) and (b)~star-relay traffic. Callouts show v0.5 medians and improvement ratios over v0.4}{figure.1.2}{}}
+\newlabel{fig:variants@cref}{{[figure][2][]2}{[1][15][]15}}
+\@writefile{toc}{\contentsline {paragraph}{RQ2: Benefit of five-fold $\mathbb  {F}_p$ sacrifice.}{15}{section*.19}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Network constraints for v0.5 ($n=1024, L_w=64$): (a)\nobreakspace  {}unpaced session time vs.\ simulated RTT; (b)\nobreakspace  {}50\,ms RTT session time under bidirectional kernel TCP pacing, split into 2-round offline $\Pi _{\mathsf  {MalOLE}}$ (solid) vs.\ online MPC and audit (hatched).}}{16}{figure.1.3}\protected@file@percent }
+\newlabel{fig:rtt}{{3}{16}{Network constraints for v0.5 ($n=1024, L_w=64$): (a)~unpaced session time vs.\ simulated RTT; (b)~50\,ms RTT session time under bidirectional kernel TCP pacing, split into 2-round offline $\PiOLE $ (solid) vs.\ online MPC and audit (hatched)}{figure.1.3}{}}
+\newlabel{fig:rtt@cref}{{[figure][3][]3}{[1][16][]16}}
+\@writefile{lot}{\contentsline {table}{\numberline {5}{\ignorespaces Trustee session with every party's connection to the relay paced by the kernel at the given rate in both directions ($n=1024$, $L_w=64$, 50\,ms RTT, compact openings; median [min, max] of three runs; the unpaced column repeats \cref  {tab:wire}). Single-machine emulation, not a wide-area measurement.}}{16}{table.1.5}\protected@file@percent }
+\newlabel{tab:bw}{{5}{16}{Trustee session with every party's connection to the relay paced by the kernel at the given rate in both directions ($n=1024$, $L_w=64$, 50\,ms RTT, compact openings; median [min, max] of three runs; the unpaced column repeats \cref {tab:wire}). Single-machine emulation, not a wide-area measurement}{table.1.5}{}}
+\newlabel{tab:bw@cref}{{[table][5][]5}{[1][16][]16}}
+\@writefile{toc}{\contentsline {paragraph}{RQ3: Scaling with committee size, voters, and weight precision.}{16}{section*.20}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{RQ4: Latency, bandwidth, and cross-environment reproduction.}{16}{section*.21}\protected@file@percent }
+\bibstyle{splncs04}
+\bibdata{references}
+\bibcite{APS15}{1}
+\bibcite{Ligero}{2}
+\bibcite{VOLEitH}{3}
+\bibcite{BZ26}{4}
+\@writefile{toc}{\contentsline {paragraph}{RQ5: Comparison with baselines.}{17}{section*.22}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {10}Limitations and Conclusion}{17}{section.1.10}\protected@file@percent }
+\newlabel{sec:limits}{{10}{17}{Limitations and Conclusion}{section.1.10}{}}
+\newlabel{sec:limits@cref}{{[section][10][]10}{[1][17][]17}}
+\newlabel{sec:conclusion}{{10}{17}{Limitations and Conclusion}{section.1.10}{}}
+\newlabel{sec:conclusion@cref}{{[section][10][]10}{[1][17][]17}}
+\@writefile{toc}{\contentsline {paragraph}{Limitations.}{17}{section*.23}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Conclusion.}{17}{section*.24}\protected@file@percent }
+\bibcite{BCKLN14}{5}
+\bibcite{BNS25}{6}
+\bibcite{BKS19}{7}
+\bibcite{BPrivacy}{8}
+\bibcite{CKS20}{9}
+\bibcite{dCKKLMS24}{10}
+\bibcite{CMS19}{11}
+\bibcite{CGY22}{12}
+\bibcite{DKOP26}{13}
+\bibcite{DFMS19}{14}
+\bibcite{DFMS21}{15}
+\bibcite{Poseidon2}{16}
+\bibcite{Ajax}{17}
+\bibcite{PQKryvos}{18}
+\bibcite{Ordinos}{19}
+\bibcite{WOV}{20}
+\bibcite{MS26}{21}
+\bibcite{Wabartha25}{22}
+\bibcite{Zha12}{23}
+\bibcite{Zha12ibe}{24}
+\bibcite{ZZLP25}{25}
+\citation{dCKKLMS24}
+\citation{APS15}
+\citation{APS15}
+\citation{CKS20}
+\citation{CKS20}
+\@writefile{toc}{\contentsline {section}{\numberline {A}Concrete Parameters}{19}{section.A.1}\protected@file@percent }
+\newlabel{app:params}{{A}{19}{Concrete Parameters}{section.A.1}{}}
+\newlabel{app:params@cref}{{[subappendix][1][2147483647]A}{[1][19][]19}}
+\@writefile{lot}{\contentsline {table}{\numberline {6}{\ignorespaces Cryptographic parameters of PQ-WOV v0.5. Lattice-estimator figures report concrete attack-cost estimates (\texttt  {malb/lattice-estimator} commit \texttt  {67e4e7d}, MATZOV classical, LaaMosPol14 quantum\nobreakspace  {}\cite  {APS15}) rather than reduction advantages.}}{19}{table.A.6}\protected@file@percent }
+\newlabel{tab:params}{{6}{19}{Cryptographic parameters of PQ-WOV v0.5. Lattice-estimator figures report concrete attack-cost estimates (\texttt {malb/lattice-estimator} commit \texttt {67e4e7d}, MATZOV classical, LaaMosPol14 quantum~\cite {APS15}) rather than reduction advantages}{table.A.6}{}}
+\newlabel{tab:params@cref}{{[table][6][2147483647]6}{[1][19][]19}}
+\@writefile{toc}{\contentsline {section}{\numberline {B}Supporting Propositions and Security Proof Details}{19}{section.A.2}\protected@file@percent }
+\newlabel{app:proofs}{{B}{19}{Supporting Propositions and Security Proof Details}{section.A.2}{}}
+\newlabel{app:proofs@cref}{{[subappendix][2][2147483647]B}{[1][19][]19}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {B.1}Exact Discrete Gaussians with Rational Center}{19}{subsection.A.2.1}\protected@file@percent }
+\newlabel{app:sampler}{{B.1}{19}{Exact Discrete Gaussians with Rational Center}{subsection.A.2.1}{}}
+\newlabel{app:sampler@cref}{{[subsubappendix][1][2147483647,2]B.1}{[1][19][]19}}
+\citation{CKS20}
+\citation{dCKKLMS24}
+\citation{BCKLN14}
+\newlabel{prop:sampler}{{1}{20}{Exact Discrete Gaussians with Rational Center}{proposition.A.1}{}}
+\newlabel{prop:sampler@cref}{{[proposition][1][2147483647,1]1}{[1][19][]20}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {B.2}Monomial-Difference Extraction over Composite Moduli}{20}{subsection.A.2.2}\protected@file@percent }
+\newlabel{app:monomial}{{B.2}{20}{Monomial-Difference Extraction over Composite Moduli}{subsection.A.2.2}{}}
+\newlabel{app:monomial@cref}{{[subsubappendix][2][2147483647,2]B.2}{[1][20][]20}}
+\newlabel{prop:monomial}{{2}{20}{Monomial-Difference Extraction over Composite Moduli}{proposition.A.2}{}}
+\newlabel{prop:monomial@cref}{{[proposition][2][2147483647,1]2}{[1][20][]20}}
+\citation{dCKKLMS24}
+\citation{dCKKLMS24}
+\citation{DFMS19}
+\@writefile{toc}{\contentsline {subsection}{\numberline {B.3}Adaptations in $\Pi _{\mathsf  {MalOLE}}$ and Proof Structure of \cref  {thm:ole}}{21}{subsection.A.2.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Hybrid sequence for \cref  {thm:ole}.}{21}{section*.26}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {B.4}Five-Fold Sacrifice and General Fiat--Shamir Checks}{22}{subsection.A.2.4}\protected@file@percent }
+\newlabel{app:fscheck}{{B.4}{22}{Five-Fold Sacrifice and General Fiat--Shamir Checks}{subsection.A.2.4}{}}
+\newlabel{app:fscheck@cref}{{[subsubappendix][4][2147483647,2]B.4}{[1][22][]22}}
+\@writefile{toc}{\contentsline {paragraph}{Five-fold sacrifice.}{22}{section*.27}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Scope of \cref  {thm:fscheck}.}{22}{section*.28}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {B.5}Full HNDL Reduction and Programmed-Point Accounting}{22}{subsection.A.2.5}\protected@file@percent }
+\newlabel{app:hndl}{{B.5}{22}{Full HNDL Reduction and Programmed-Point Accounting}{subsection.A.2.5}{}}
+\newlabel{app:hndl@cref}{{[subsubappendix][5][2147483647,2]B.5}{[1][22][]22}}
+\@writefile{toc}{\contentsline {paragraph}{Simulation vs.\ game corollary.}{22}{section*.29}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Programmed-point min-entropy and empirical count.}{22}{section*.30}\protected@file@percent }
+\citation{Zha12}
+\citation{Zha12ibe}
+\@writefile{lot}{\contentsline {table}{\numberline {7}{\ignorespaces Programmed random-oracle inputs during classical simulation of honest proofs.}}{23}{table.A.7}\protected@file@percent }
+\newlabel{tab:progpoints}{{7}{23}{Programmed random-oracle inputs during classical simulation of honest proofs}{table.A.7}{}}
+\newlabel{tab:progpoints@cref}{{[table][7][2147483647]7}{[1][23][]23}}
+\@writefile{toc}{\contentsline {paragraph}{Structure of the HNDL hybrids.}{23}{section*.31}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {8}{\ignorespaces Failure events in the HNDL advantage (\cref  {thm:hndl}), $\qopname  \relax o{log}_2$, at cumulative budgets $q_1=2^{64}$ classical queries of $A_1$ and $q_2=2^{64}$ quantum queries of $A_2$, evaluated for $1$ election (at most $16$ sessions) and over $2^{20}$ sequential elections. $N_{\mathrm  {L}}$, $N_{\mathrm  {PoK}}$, $N_{\mathrm  {G}}$, $N_{\mathrm  {S}}$, $N_{\mathrm  {prog}}$, $M$: cumulative Ligero proofs, OLE proofs, gates, sessions, programmed points ($\le 2^{31}$/election, empirical squeeze bound), and salted leaves ($\le 2^{25}$/election) over the horizon; $n=2^{14}$ is the OLE ring dimension. Soundness-type rows use the union form $(q_1+N)\varepsilon $.}}{24}{table.A.8}\protected@file@percent }
+\newlabel{tab:hndl}{{8}{24}{Failure events in the HNDL advantage (\cref {thm:hndl}), $\log _2$, at cumulative budgets $q_1=2^{64}$ classical queries of $A_1$ and $q_2=2^{64}$ quantum queries of $A_2$, evaluated for $1$ election (at most $16$ sessions) and over $2^{20}$ sequential elections. $N_{\mathrm {L}}$, $N_{\mathrm {PoK}}$, $N_{\mathrm {G}}$, $N_{\mathrm {S}}$, $N_{\mathrm {prog}}$, $M$: cumulative Ligero proofs, OLE proofs, gates, sessions, programmed points ($\le 2^{31}$/election, empirical squeeze bound), and salted leaves ($\le 2^{25}$/election) over the horizon; $n=2^{14}$ is the OLE ring dimension. Soundness-type rows use the union form $(q_1+N)\varepsilon $}{table.A.8}{}}
+\newlabel{tab:hndl@cref}{{[table][8][2147483647]8}{[1][23][]24}}
+\@writefile{toc}{\contentsline {section}{\numberline {C}Lean\nobreakspace  {}4 Formalization and Theorem Map}{24}{section.A.3}\protected@file@percent }
+\newlabel{app:lean}{{C}{24}{Lean~4 Formalization and Theorem Map}{section.A.3}{}}
+\newlabel{app:lean@cref}{{[subappendix][3][2147483647]C}{[1][24][]24}}
+\citation{Ligero,CMS19,DFMS19}
+\@writefile{toc}{\contentsline {paragraph}{Interface between Lean theorems and paper reductions.}{25}{section*.32}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {D}Extended Experimental Measurements}{25}{section.A.4}\protected@file@percent }
+\newlabel{app:experiments}{{D}{25}{Extended Experimental Measurements}{section.A.4}{}}
+\newlabel{app:experiments@cref}{{[subappendix][4][2147483647]D}{[1][25][]25}}
+\@writefile{toc}{\contentsline {paragraph}{Topology note on kernel-paced bandwidth runs.}{25}{section*.33}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {9}{\ignorespaces Mapping between paper claims and audited Lean\nobreakspace  {}4 theorems in namespace \texttt  {PQWOVPaper}, together with the remaining trusted computing base (TCB) outside Lean.}}{26}{table.A.9}\protected@file@percent }
+\newlabel{tab:lean}{{9}{26}{Mapping between paper claims and audited Lean~4 theorems in namespace \texttt {PQWOVPaper}, together with the remaining trusted computing base (TCB) outside Lean}{table.A.9}{}}
+\newlabel{tab:lean@cref}{{[table][9][2147483647]9}{[1][25][]26}}
+\@writefile{lot}{\contentsline {table}{\numberline {10}{\ignorespaces Compact encoding of base-field openings (8 instead of 40 bytes per value): v0.5 runs of \cref  {tab:variants} versus the same configuration with compact openings ($n=1024$, $L_w=64$, 50\,ms RTT). Transcript is the auditor's public record; relay traffic counts both directions.}}{27}{table.A.10}\protected@file@percent }
+\newlabel{tab:wire}{{10}{27}{Compact encoding of base-field openings (8 instead of 40 bytes per value): v0.5 runs of \cref {tab:variants} versus the same configuration with compact openings ($n=1024$, $L_w=64$, 50\,ms RTT). Transcript is the auditor's public record; relay traffic counts both directions}{table.A.10}{}}
+\newlabel{tab:wire@cref}{{[table][10][2147483647]10}{[1][25][]27}}
+\@writefile{lot}{\contentsline {table}{\numberline {11}{\ignorespaces v0.5 grid at zero RTT, single runs (C-CLASSICAL). Times in seconds; the session excludes DKG and ballot encryption; RSS is the largest trustee's peak resident set.}}{27}{table.A.11}\protected@file@percent }
+\newlabel{tab:grid}{{11}{27}{v0.5 grid at zero RTT, single runs (C-CLASSICAL). Times in seconds; the session excludes DKG and ballot encryption; RSS is the largest trustee's peak resident set}{table.A.11}{}}
+\newlabel{tab:grid@cref}{{[table][11][2147483647]11}{[1][25][]27}}
+\@writefile{lot}{\contentsline {table}{\numberline {12}{\ignorespaces OLE batch utilisation at $n=1024$ (16384 slots per batch). The extension-field mode needs $2G$ triples over $\mathbb  {F}_{p^5}$ (five ciphertexts per batch); the base-field mode needs $6G$ triples over $\mathbb  {F}_p$ (one ciphertext per batch).}}{28}{table.A.12}\protected@file@percent }
+\newlabel{tab:util}{{12}{28}{OLE batch utilisation at $n=1024$ (16384 slots per batch). The extension-field mode needs $2G$ triples over $\F _{p^5}$ (five ciphertexts per batch); the base-field mode needs $6G$ triples over $\F _p$ (one ciphertext per batch)}{table.A.12}{}}
+\newlabel{tab:util@cref}{{[table][12][2147483647]12}{[1][25][]28}}
+\@writefile{lot}{\contentsline {table}{\numberline {13}{\ignorespaces One ballot (full relation, depth-20 registration tree, $t=899$; single core; five runs).}}{28}{table.A.13}\protected@file@percent }
+\newlabel{tab:ballots}{{13}{28}{One ballot (full relation, depth-20 registration tree, $t=899$; single core; five runs)}{table.A.13}{}}
+\newlabel{tab:ballots@cref}{{[table][13][2147483647]13}{[1][25][]28}}
+\@writefile{lot}{\contentsline {table}{\numberline {14}{\ignorespaces Per-trustee proof size (MB, $n=1024$): the B3b component (input consistency only, no MPC openings) versus the complete PA-DtD trustee proof of v0.5 (both shots, all openings).}}{28}{table.A.14}\protected@file@percent }
+\newlabel{tab:b3b}{{14}{28}{Per-trustee proof size (MB, $n=1024$): the B3b component (input consistency only, no MPC openings) versus the complete PA-DtD trustee proof of v0.5 (both shots, all openings)}{table.A.14}{}}
+\newlabel{tab:b3b@cref}{{[table][14][2147483647]14}{[1][25][]28}}
+\gdef \@abspage@last{28}

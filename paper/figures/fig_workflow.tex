@@ -1,0 +1,213 @@
+\documentclass[tikz,border=2pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usetikzlibrary{arrows.meta,positioning,calc}
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\ctx}{\mathsf{ctx}}
+\newcommand{\sid}{\mathsf{sid}}
+\newcommand{\seal}{\mathsf{seal}}
+\newcommand{\PiOLE}{\Pi_{\mathsf{MalOLE}}}
+\newcommand{\FBB}{\mathcal{F}_{\mathsf{BB}}}
+\newcommand{\DecCirc}{\mathsf{DecCirc}}
+
+\definecolor{pubfill}{HTML}{EEF5FC}
+\definecolor{pubdraw}{HTML}{2B5B84}
+\definecolor{privfill}{HTML}{FDF4EC}
+\definecolor{privdraw}{HTML}{B45309}
+\definecolor{sharefill}{HTML}{F3EFFB}
+\definecolor{sharedraw}{HTML}{5B3A8C}
+\definecolor{auditfill}{HTML}{ECFDF3}
+\definecolor{auditdraw}{HTML}{15803D}
+\definecolor{laneA}{HTML}{F8FAFC}
+\definecolor{laneB}{HTML}{F1F5F9}
+\definecolor{laneborder}{HTML}{CBD5E1}
+\definecolor{zkcolor}{HTML}{4338CA}
+\definecolor{ink}{HTML}{0F172A}
+\definecolor{muted}{HTML}{475569}
+
+\begin{document}
+\begin{tikzpicture}[
+    font=\scriptsize,
+    >={Stealth[length=1.6mm,width=1.2mm]},
+    card/.style={rounded corners=2pt, line width=0.55pt, align=flush left, inner sep=3.0pt, text=ink},
+    pubbox/.style={card, draw=pubdraw, fill=pubfill},
+    privbox/.style={card, draw=privdraw, fill=privfill},
+    sharebox/.style={card, draw=sharedraw, fill=sharefill, dash pattern=on 2.8pt off 1.1pt, line width=0.6pt},
+    auditbox/.style={card, draw=auditdraw, fill=auditfill, line width=0.6pt},
+    commitbox/.style={card, draw=zkcolor, fill=pubfill, line width=0.75pt},
+    flow/.style={->, draw=pubdraw, line width=0.65pt},
+    privflow/.style={->, draw=privdraw, line width=0.65pt},
+    shareflow/.style={->, draw=sharedraw, line width=0.65pt},
+    zklink/.style={->, draw=zkcolor, line width=0.65pt, densely dashed},
+    auditlink/.style={->, draw=auditdraw, line width=0.65pt},
+    phaselbl/.style={font=\scriptsize\bfseries, text=ink, fill=white, inner xsep=3.2pt, inner ysep=1.3pt, rounded corners=1.5pt, draw=laneborder, line width=0.45pt}
+]
+
+% ======================== PRINT-SCALED SWIMLANES (12.4 cm wide) ========================
+% Matches LNCS 12.2 cm \linewidth at ~0.98x scale so all text renders at native 7pt!
+% Lane 1 (Voters):          y in [5.75, 7.15]
+% Corridor 1->2:            y in [5.40, 5.75]
+% Lane 2 (Board & Chain):   y in [4.00, 5.40]
+% Corridor 2->3:            y in [3.58, 4.00]
+% Lane 3 (Trustees/Audit):  y in [0.12, 3.58]
+% Legend bar:               y in [-0.52, -0.02]
+
+\fill[laneA, draw=laneborder, rounded corners=2pt] (0, 5.75) rectangle (12.40, 7.15);
+\fill[laneB, draw=laneborder, rounded corners=2pt] (0, 4.00) rectangle (12.40, 5.40);
+\fill[laneA, draw=laneborder, rounded corners=2pt] (0, 0.12) rectangle (12.40, 3.58);
+\draw[laneborder, line width=0.5pt] (0.56, 0.12) -- (0.56, 7.15);
+
+% Vertical lane labels
+\node[rotate=90, font=\scriptsize\bfseries, text=muted] at (0.28, 6.45) {Voters};
+\node[rotate=90, font=\scriptsize\bfseries, text=muted, align=center] at (0.28, 4.70) {Board\\[-1pt]\& Chain};
+\node[rotate=90, font=\scriptsize\bfseries, text=muted, align=center] at (0.28, 1.85) {Trustees $T_j$\\[-1pt]\& Verifier};
+
+% Top stage banners
+\node[phaselbl] at (1.98, 7.40) {1. Ballot Casting};
+\node[phaselbl] at (4.94, 7.40) {2. Sealed Board};
+\node[phaselbl] at (8.04, 7.40) {3. Rounding \& OLE};
+\node[phaselbl] at (11.02, 7.40) {4. MPC \& Audit};
+
+% Disjoint columns across [0.70, 12.26]:
+% Col 1: center 1.98, text width 2.22cm -> box ~[0.76, 3.20]
+% Col 2: center 4.94, text width 2.40cm -> box ~[3.63, 6.25]
+% Col 3: center 8.04, text width 2.50cm -> box ~[6.68, 9.40]
+% Col 4: center 11.02, text width 2.20cm -> box ~[9.81, 12.23]
+
+% ======================== LANE 1: VOTERS ========================
+\node[privbox, text width=2.22cm] (vpriv) at (1.98, 6.45) {
+  \textbf{Voter Witness}\\[0.5pt]
+  Secret $\sigma_i$, vote $v_i$,\\
+  registered weight $w_i$
+};
+
+\node[pubbox, text width=2.40cm] (vballot) at (4.94, 6.45) {
+  \textbf{Ballot $B_i$}\\[0.5pt]
+  RLWE ct of $v_i w_i$,\\
+  nullifier $\nu_i$, proof $\pi^B_i$
+};
+
+\node[pubbox, text width=2.50cm] (ctxbox) at (8.04, 6.45) {
+  \textbf{Poll Context $\ctx$}\\[0.5pt]
+  Snapshot root $\mathsf{rt}$,\\
+  threshold $\tau$, key hash
+};
+
+\node[auditbox, text width=2.20cm] (goalbox) at (11.02, 6.45) {
+  \textbf{Output Scope}\\[0.5pt]
+  Only $b{=}[W{\ge}\tau]$;\\
+  no extra tally leak
+};
+
+\draw[privflow] (vpriv.east) -- (vballot.west);
+\draw[zklink] (ctxbox.west) -- (vballot.east);
+
+% ======================== LANE 2: BOARD & CHAIN ========================
+\node[pubbox, text width=2.22cm] (admit) at (1.98, 4.70) {
+  \textbf{Admission}\\[0.5pt]
+  Verify $\ctx$, $\nu_i$, $\pi^B_i$;\\
+  content-addressed
+};
+
+\node[pubbox, text width=2.40cm] (sealbox) at (4.94, 4.70) {
+  \textbf{Sealed Board}\\[0.5pt]
+  On-chain hash $\seal$;\\
+  audited ct sum $\Sigma$
+};
+
+\node[pubbox, text width=2.50cm] (sidbox) at (8.04, 4.70) {
+  \textbf{Shift \& $\sid$}\\[0.5pt]
+  Shift $\Sigma$ by $2^{L'}{-}\tau$;\\
+  board-bound $\sid$
+};
+
+\node[auditbox, text width=2.20cm] (chainout) at (11.02, 4.70) {
+  \textbf{Chain Record}\\[0.5pt]
+  $(\ctx\text{-dig}, \seal, b)$\\
+  bound to board
+};
+
+\draw[flow] (vballot.south) -- ++(0, -0.22) -| (admit.north);
+\draw[flow] (admit.east) -- (sealbox.west);
+\draw[flow] (sealbox.east) -- (sidbox.west);
+
+% ======================== LANE 3: TRUSTEES & VERIFIER ========================
+\node[privbox, text width=2.22cm] (tkey) at (1.98, 2.76) {
+  \textbf{Key Share}\\[0.5pt]
+  Secret $s_j$ for $\mathsf{pk}$;\\
+  key proof $\pi^K_j$
+};
+
+\node[sharebox, text width=2.22cm] (mole) at (1.98, 0.94) {
+  \textbf{Offline $\PiOLE$}\\[0.5pt]
+  Pairwise lattice OLE;\\
+  $6$ $\F_p$ triples / gate
+};
+
+\node[privbox, text width=2.40cm] (round) at (4.94, 2.76) {
+  \textbf{Local Rounding}\\[0.5pt]
+  Round phase share to\\
+  $h_{j,k}$ (\emph{unpublished})
+};
+
+\node[commitbox, text width=2.40cm] (commit) at (4.94, 0.94) {
+  \textbf{Single Root $\mathsf{root}_j$}\\[0.5pt]
+  Commits $s_j$, rounded\\
+  $h'_{j,k}$, and $6G$ triples
+};
+
+\node[sharebox, text width=2.50cm] (mpc) at (8.04, 1.85) {
+  \textbf{Two-Phase $\F_p$ MPC}\\[1.5pt]
+  $\bullet$ $\kappa{=}5$ triple sacrifice\\
+  $\bullet$ $\DecCirc$: drop guard\\
+  \hspace*{0.4em}bits, shifted MSB\\
+  $\bullet$ Verify \textbf{shot-0} $\pi^0_j$,\\
+  \hspace*{0.4em}then $[b]_j$ + \textbf{shot-1} $\pi^1_j$
+};
+
+\node[auditbox, text width=2.20cm] (verifier) at (11.02, 1.85) {
+  \textbf{Public Audit}\\[1.5pt]
+  1. Audit board \& $\seal$\\
+  2. Check $\sid$ \& shift\\
+  3. Check $\pi^K_j$, sacrifice\\
+  4. Verify $\pi^0_j, \pi^1_j$\\
+  5. Output $b = \sum_j [b]_j$
+};
+
+% Arrows inside Lane 3 and across Corridor 2->3
+\draw[privflow] (tkey.east) -- (round.west);
+\draw[zklink] (tkey.south) -- ++(0, -0.22) -| ([xshift=-0.65cm]commit.north);
+\draw[zklink] (round.south) -- (commit.north);
+\draw[shareflow] (mole.east) -- (commit.west);
+
+\draw[flow] ([xshift=-0.55cm]sidbox.south) -- ++(0, -0.24) -| (round.north);
+\draw[flow] (sidbox.south) -- (mpc.north);
+\draw[auditlink] (sealbox.south) -- ++(0, -0.35) -| ([xshift=-0.45cm]verifier.north);
+
+\draw[shareflow] (round.east) -- (mpc.west |- round.east);
+\draw[zklink] (commit.east) -- (mpc.west |- commit.east);
+\draw[auditlink] (mpc.east) -- (verifier.west);
+\draw[auditlink, line width=0.8pt] (verifier.north) -- node[right, font=\tiny\bfseries, text=auditdraw]{$b$} (chainout.south);
+
+% ======================== BOTTOM LEGEND BAR ========================
+\draw[laneborder, fill=white, rounded corners=1.5pt] (0, -0.50) rectangle (12.40, -0.04);
+
+\node[pubbox, inner sep=1.4pt, minimum width=0.36cm, minimum height=0.18cm] at (0.42, -0.27) {};
+\node[anchor=west, font=\tiny, text=ink] at (0.65, -0.27) {Public state};
+
+\node[privbox, inner sep=1.4pt, minimum width=0.36cm, minimum height=0.18cm] at (2.48, -0.27) {};
+\node[anchor=west, font=\tiny, text=ink] at (2.71, -0.27) {Private witness};
+
+\node[sharebox, inner sep=1.4pt, minimum width=0.36cm, minimum height=0.18cm] at (4.92, -0.27) {};
+\node[anchor=west, font=\tiny, text=ink] at (5.15, -0.27) {$\F_p$ share / MPC};
+
+\draw[zklink, line width=0.8pt] (7.30, -0.27) -- (7.77, -0.27);
+\node[anchor=west, font=\tiny, text=ink] at (7.83, -0.27) {ZK commitment link};
+
+\node[auditbox, inner sep=1.4pt, minimum width=0.36cm, minimum height=0.18cm] at (10.72, -0.27) {};
+\node[anchor=west, font=\tiny, text=ink] at (10.95, -0.27) {Public audit};
+
+\end{tikzpicture}
+\end{document}
